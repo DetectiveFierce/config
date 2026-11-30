@@ -1,8 +1,21 @@
 /* rs-theme-name: Hate-Of-Nature: */
 /* rs-theme-is-dark: TRUE */
+
+/*
+ * Hate of Nature for RStudio
+ *
+ * Syntax roles follow the rsthemes model (identifier, function, namespace,
+ * reserved, operator, value, constant, string, comment) and target the exact
+ * Ace tokens RStudio's R, roxygen, and R Markdown highlighters emit.
+ *
+ * Requires: Global Options > Code > Display > "Highlight R function calls"
+ * (rstudio-prefs: "highlight_r_function_calls": true). Without it RStudio
+ * tokenizes calls, `pkg::`, and commas as plain identifiers.
+ */
+
 :root {
   /* editor */
-  --editor-background-color: 30, 30, 30;
+  --editor-background-color: 34, 53, 10;
   --editor-background: #22350a;
   --editor-foreground: #99cc58;
 
@@ -11,24 +24,42 @@
   --tab: #2C460D;
   --selected-tab: var(--editor-background);
 
-  /* syntax */
-  --type-declaration: #A6E22E;
-  --language-constant: #AE81FF;
-  --numeric-constant: #AE81FF;
-  --string: #E6DB74;
-  --regex: #E6DB74;
-  --keyword: #F92672;
-  --function-declaration: #66D9EF;
-  --variable: #A6E22E;
-  --comment: #365610;
+  /* R syntax roles */
+  --hon-identifier: #99cc58;  /* objects, variables, arguments         */
+  --hon-function: #FD971F;    /* function calls                        */
+  --hon-namespace: #FD971F;   /* pkg:: (italic, faded)                 */
+  --hon-keyword: #F92672;     /* if for function \ return stop library */
+  --hon-operator: #FF82AF;    /* <- |> %>% %in% + == $ @ ~ ::          */
+  --hon-string: #E6DB74;
+  --hon-number: #AE81FF;
+  --hon-constant: #AE81FF;    /* TRUE FALSE NULL NA Inf NaN (bold)     */
+  --hon-parameter: #99cc58;   /* ..1, roxygen @param names (italic)    */
+  --hon-comment: #7E9160;     /* 4.2:1 on background (was 1.6:1)       */
+  --hon-section: #A6E22E;     /* # Section ----                        */
+  --hon-todo: #F92672;        /* TODO / FIXME                          */
+  --hon-punctuation: #6E9638; /* , ;                                   */
+  --hon-chunk: #A6E22E;       /* ```{r} fences                         */
+  --hon-heading: #A6E22E;
 
-  /* markdown */
-  --heading: var(--language-constant);
-  --inline-code: var(--string);
+  /* rainbow parentheses, depth 0-6 */
+  --hon-paren-0: #C9E0A0;
+  --hon-paren-1: #E6DB74;
+  --hon-paren-2: #FF82AF;
+  --hon-paren-3: #FD971F;
+  --hon-paren-4: #AE81FF;
+  --hon-paren-5: #A6E22E;
+  --hon-paren-6: #F4BF75;
 }
 
+/* ---- editor surface ---------------------------------------------------- */
+
 .ace_gutter {
-  color: #365610;
+  color: #4E7020;
+}
+
+.ace_gutter-active-line {
+  background-color: #3a5412;
+  color: #99cc58;
 }
 
 .ace_print-margin {
@@ -54,54 +85,287 @@
   background-color: #5C842C;
 }
 
-
-
 .ace_marker-layer .ace_step {
   background: #665200;
 }
-
-
 
 .ace_marker-layer .ace_active-line {
   background-color: #3a5412;
 }
 
-.ace_gutter-active-line {
-  background-color: #3a5412;
+.ace_marker-layer .ace_selected-word {
+  background-color: rgba(153, 204, 88, 0.14);
+  border: 1px solid rgba(153, 204, 88, 0.35);
 }
 
-.ace_marker-layer .ace_selected-word {
-  background-color: rgba(34, 53, 10, 0.33);
+/* matching bracket under the cursor */
+.ace_marker-layer .ace_bracket {
+  margin: -1px 0 0 -1px;
+  border: 1px solid #A6E22E;
+  background-color: rgba(166, 226, 46, 0.12);
 }
 
 .ace_invisible {
   color: rgba(227, 228, 226, 0.16);
 }
 
-.ace_keyword:not(.ace_operator),
-.ace_meta,
+.ace_indent-guide {
+  box-shadow: 1px 0 0 0 #1C2C09;
+  display: inline-block;
+}
+
+/* R Markdown chunks: a darker band so code reads apart from prose */
+.ace_marker-layer .ace_foreign_line {
+  position: absolute;
+  z-index: -1;
+  background-color: rgba(0, 0, 0, 0.16);
+}
+
+.ace_marker-layer .ace_active_debug_line {
+  position: absolute;
+  width: 100% !important;
+  z-index: -1;
+  background-color: rgba(255, 255, 0, 0.2);
+}
+
+.ace_marker-layer .ace_find_line {
+  position: absolute;
+  z-index: -1;
+  background-color: #162207;
+}
+
+/* ---- R code ------------------------------------------------------------ */
+
+.ace_identifier,
+.ace_variable {
+  color: var(--hon-identifier);
+}
+
+/* reserved words: if else for while repeat break next function in \
+   plus RStudio's special calls: return stop warning message library
+   require tryCatch switch try UseMethod setClass R6Class ... */
+.ace_keyword,
 .ace_storage,
 .ace_storage.ace_type,
+.ace_meta.ace_tag {
+  color: var(--hon-keyword);
+}
+
+/* function calls: mean(x), dplyr::filter(...) */
+.ace_identifier.ace_support.ace_function,
+.ace_entity.ace_name.ace_function {
+  color: var(--hon-function);
+}
+
+/* function definitions: the name in `name <- function(...)` / `name = \(x)`.
+   RStudio has no definition token, so match identifier + assignment + keyword.
+   Ace gives `function` and its "special" calls (tryCatch, switch, try, if ...)
+   the same class, so `x <- tryCatch(...)` is coloured too. */
+.ace_identifier:not(.ace_support):has(
+    + .ace_keyword.ace_operator:not(.ace_infix):not(.ace_punctuation)
+    + .ace_keyword:not(.ace_operator)) {
+  color: var(--hon-function);
+}
+
+/* package qualifier: the `dplyr` in dplyr::filter */
+.ace_identifier.ace_support.ace_class,
+.ace_support.ace_class,
 .ace_support.ace_type {
-  color: var(--keyword);
+  color: var(--hon-namespace);
+  font-style: italic;
+  opacity: 0.72;
+}
+
+/* <- <<- -> = |> + - * / ^ == != && || ! ~ ? $ @ :: ::: := */
+.ace_keyword.ace_operator {
+  color: var(--hon-operator);
+}
+
+/* %>% %in% %o% %||% and other infix operators */
+.ace_keyword.ace_operator.ace_infix {
+  color: var(--hon-operator);
+  font-weight: 600;
+}
+
+/* , ; */
+.ace_punctuation,
+.ace_punctuation.ace_keyword.ace_operator {
+  color: var(--hon-punctuation);
+}
+
+/* brackets when rainbow parentheses are off or unmatched.
+   Rainbow rules below need .ace_line to outrank RStudio's own
+   `.editor_dark .ace_paren_color_N` defaults. */
+.ace_paren,
+.ace_paren.ace_keyword.ace_operator {
+  color: var(--hon-paren-0);
+}
+
+.ace_line .ace_paren.ace_paren_color_0 { color: var(--hon-paren-0); }
+.ace_line .ace_paren.ace_paren_color_1 { color: var(--hon-paren-1); }
+.ace_line .ace_paren.ace_paren_color_2 { color: var(--hon-paren-2); }
+.ace_line .ace_paren.ace_paren_color_3 { color: var(--hon-paren-3); }
+.ace_line .ace_paren.ace_paren_color_4 { color: var(--hon-paren-4); }
+.ace_line .ace_paren.ace_paren_color_5 { color: var(--hon-paren-5); }
+.ace_line .ace_paren.ace_paren_color_6 { color: var(--hon-paren-6); }
+
+.ace_string,
+.ace_string.ace_regexp {
+  color: var(--hon-string);
+}
+
+.ace_constant.ace_numeric {
+  color: var(--hon-number);
+}
+
+/* TRUE FALSE T F NULL NA NA_*_ Inf NaN */
+.ace_constant.ace_language {
+  color: var(--hon-constant);
+  font-weight: 600;
 }
 
 .ace_constant.ace_character,
-.ace_keyword.ace_other.ace_unit,
+.ace_constant.ace_other,
 .ace_support.ace_constant,
+.ace_keyword.ace_other.ace_unit {
+  color: var(--hon-number);
+}
+
+/* ..1 ..2 and named parameters */
+.ace_variable.ace_language,
 .ace_variable.ace_parameter {
-  color: #99cc58;
+  color: var(--hon-parameter);
+  font-style: italic;
 }
 
-.ace_constant.ace_language,
+.ace_comment {
+  color: var(--hon-comment);
+  font-style: italic;
+}
+
+/* # Section ---- (also feeds the document outline) */
+.ace_comment.ace_sectionhead {
+  color: var(--hon-section);
+  font-style: normal;
+  font-weight: 700;
+}
+
+/* TODO / FIXME inside comments */
+.ace_comment.ace_keyword.ace_operator {
+  color: var(--hon-todo);
+  font-style: normal;
+  font-weight: 700;
+}
+
+/* ---- roxygen (#') ------------------------------------------------------ */
+
+.ace_virtual-comment {
+  font-style: italic;
+}
+
+/* @param @return @export ... */
 .ace_keyword.ace_virtual-comment {
-  color: var(--language-constant);
+  color: var(--hon-number);
+  font-style: normal;
+  font-weight: 600;
 }
 
-.ace_constant.ace_numeric,
-.ace_constant.ace_other {
-  color: var(--numeric-constant);
+/* the name after @param */
+.ace_identifier.ace_support.ace_function.ace_virtual-comment {
+  color: var(--hon-parameter);
 }
+
+/* `code` in roxygen */
+.ace_support.ace_function.ace_virtual-comment {
+  color: var(--hon-string);
+  font-style: normal;
+}
+
+.ace_identifier.ace_support.ace_class.ace_virtual-comment {
+  opacity: 1;
+}
+
+.ace_paren.ace_keyword.ace_operator.ace_virtual-comment {
+  color: var(--hon-comment);
+}
+
+/* *emphasis* / **strong** inside roxygen keep the comment colour */
+.ace_constant.ace_language.ace_boolean.ace_virtual-comment {
+  color: var(--hon-comment);
+  font-weight: normal;
+}
+
+.ace_constant.ace_numeric.ace_virtual-comment {
+  color: var(--hon-comment);
+  font-weight: 700;
+}
+
+/* ---- R Markdown -------------------------------------------------------- */
+
+/* ```{r label, echo=FALSE} and closing ``` */
+.ace_support.ace_function.ace_codebegin,
+.ace_support.ace_function.ace_codeend {
+  color: var(--hon-chunk);
+  font-weight: 600;
+}
+
+/* inline `r expr` */
+.ace_support.ace_function.ace_inline_r_chunk {
+  color: var(--hon-function);
+}
+
+/* `inline code` in prose */
+[class="ace_support ace_function"] {
+  color: var(--hon-string);
+}
+
+.ace_heading,
+.ace_markup.ace_heading {
+  color: var(--hon-heading);
+  font-weight: 700;
+}
+
+.ace_markup.ace_heading .ace_entity.ace_name.ace_tag,
+.ace_entity.ace_other.ace_attribute-name {
+  color: var(--hon-string);
+}
+
+.ace_markup.ace_list {
+  color: var(--hon-operator);
+}
+
+.ace_markup.ace_href {
+  color: var(--hon-section);
+  text-decoration: underline;
+}
+
+.ace_string.ace_blockquote {
+  color: var(--hon-comment);
+  font-style: italic;
+}
+
+.ace_constant.ace_hr {
+  color: var(--hon-punctuation);
+}
+
+/* *emphasis* and **strong** in prose: style only, no recolouring */
+.ace_constant.ace_language.ace_boolean.ace_text {
+  color: var(--editor-foreground);
+  font-style: italic;
+  font-weight: normal;
+}
+
+.ace_constant.ace_numeric.ace_text {
+  color: var(--editor-foreground);
+  font-weight: bold;
+}
+
+/* inline $math$ in prose */
+.ace_latex.ace_support.ace_function {
+  color: var(--hon-number);
+}
+
+/* ---- diagnostics & misc ------------------------------------------------ */
 
 .ace_invalid {
   color: #ced2cf;
@@ -112,6 +376,29 @@
   color: #ced2cf;
   background-color: #b798bf;
 }
+
+.nocolor.ace_editor .ace_line span {
+  color: #b294bb !important;
+}
+
+.ace_console_error {
+  color: #f48771;
+  background-color: #162207;
+}
+
+#rstudio_console_output .ace_keyword {
+  color: hsla(207, 31%, 59%, 1);
+}
+
+#rstudio_console_output .ace_constant.ace_language {
+  color: #f48771;
+}
+
+.rstudio-themes-flat.editor_dark.ace_editor_theme {
+  color: #fff !important;
+}
+
+/* ---- folding ----------------------------------------------------------- */
 
 .ace_gutter-cell:not([style*="top"]) {
   position: relative;
@@ -160,101 +447,7 @@
   opacity: 1;
 }
 
-.ace_entity.ace_name.ace_function,
-.ace_identifier.ace_support.ace_function:not(.ace_virtual-comment) {
-  color: var(--function-declaration);
-}
-
-.ace_identifier,
-.ace_variable {
-  color: var(--variable);
-}
-
-.ace_support.ace_class,
-.ace_support.ace_type {
-  color: var(--type-declaration);
-}
-
-.ace_heading,
-.ace_markup.ace_heading {
-  color: var(--heading);
-}
-
-.ace_markup.ace_heading .ace_entity.ace_name.ace_tag,
-.ace_entity.ace_other.ace_attribute-name,
-.ace_meta.ace_tag,
-.ace_string {
-  color: var(--string);
-}
-
-.ace_string.ace_regexp {
-  color: var(--regex);
-}
-
-.ace_comment {
-  color: var(--comment);
-}
-
-/* rmarkdown code */
-[class="ace_support ace_function"] {
-  color: var(--inline-code);
-}
-
-/* rmarkdown emphasis */
-.ace_constant.ace_language.ace_boolean.ace_text {
-  font-style: italic;
-}
-
-/* rmarkdown strong emphasis */
-.ace_constant.ace_numeric.ace_text {
-  font-weight: bold;
-}
-
-.ace_indent-guide {
-  box-shadow: 1px 0 0 0 #1C2C09;
-  display: inline-block;
-}
-
-.nocolor.ace_editor .ace_line span {
-  color: #b294bb !important;
-}
-
-.ace_marker-layer .ace_foreign_line {
-  position: absolute;
-  z-index: -1;
-  background-color: rgb(255, 255, 255, 0.02);
-}
-
-.ace_marker-layer .ace_active_debug_line {
-  position: absolute;
-  width: 100% !important;
-  z-index: -1;
-  background-color: rgba(255, 255, 0, 0.2);
-}
-
-.ace_marker-layer .ace_find_line {
-  position: absolute;
-  z-index: -1;
-  background-color: #162207;
-}
-
-.ace_console_error {
-  color: #f48771;
-  background-color: #162207;
-}
-
-
-#rstudio_console_output .ace_keyword {
-  color: hsla(207, 31%, 59%, 1);
-}
-
-#rstudio_console_output .ace_constant.ace_language {
-  color: #f48771;
-}
-
-.rstudio-themes-flat.editor_dark.ace_editor_theme {
-  color: #fff !important;
-}
+/* ---- layers & completion popup ----------------------------------------- */
 
 .ace_layer {
   z-index: 3;

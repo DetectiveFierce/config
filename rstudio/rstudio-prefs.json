@@ -57,5 +57,6 @@
     "chat_provider": "none",
     "assistant_completions_trigger": "manual",
     "copilot_completions_trigger": "manual",
-    "assistant_nes_enabled": false
+    "assistant_nes_enabled": false,
+    "highlight_r_function_calls": true
 }
