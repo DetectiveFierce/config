@@ -2,7 +2,7 @@
 Type=Application
 Name=pi Coding Agent
 Comment=Desktop interface for the pi coding agent
-Exec=pi
+Exec=sh -c "exec ~/.local/bin/pi"
 Icon=pi-gui
 Terminal=false
 Categories=Development;IDE;

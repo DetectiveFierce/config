@@ -1,7 +1,7 @@
 [Desktop Entry]
 Name=Overwatch (niri fix)
 Comment=Launch Overwatch through gamescope for reliable mouse capture on niri
-Exec=overwatch-niri
+Exec=sh -c "exec ~/.local/bin/overwatch-niri"
 Icon=steam_icon_2357570
 Terminal=false
 Type=Application

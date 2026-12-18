@@ -9,10 +9,16 @@ export HOME="$sandbox" PATH="$sandbox/.local/bin:$PATH"
 unset XDG_CONFIG_HOME XDG_DATA_HOME XDG_STATE_HOME XDG_CACHE_HOME
 cd "$HOME/config"
 cp .dotter/local.toml.example .dotter/local.toml
+mkdir -p "$HOME/.config/rstudio"
+echo local-only > "$HOME/.config/rstudio/Preferences"
+touch rstudio/Preferences
 for profile in desktop laptop; do
   printf 'include "machine-profiles/%s.kdl"\n' "$profile" > niri/machine.kdl
   printf 'source = $HOME/.config/hypr/profiles/%s.conf\n' "$profile" > hypr/machine.conf
   ./dotfiles apply
+  test ! -L "$HOME/.config/rstudio/Preferences"
+  grep -qx local-only "$HOME/.config/rstudio/Preferences"
+  test -L "$HOME/.config/rstudio/rstudio-prefs.json"
   ./scripts/check-niri.sh
   niri validate -c "$HOME/.config/niri/config.kdl"
   test -L "$HOME/.config/dms-toasts"
