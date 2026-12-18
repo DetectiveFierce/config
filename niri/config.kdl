@@ -19,6 +19,7 @@ include "dms/alttab.kdl"
 include "binds/window-management.kdl"
 include "binds/applications.kdl"
 include "binds/system.kdl"
+include "binds/phone-aliases.kdl"
 include "dms/binds.kdl"
 
 // Local, ignored selector for machines/{desktop,laptop}.kdl.

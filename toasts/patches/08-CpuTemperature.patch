@@ -1,0 +1,39 @@
+--- a/Modules/DankBar/Widgets/CpuTemperature.qml
++++ b/Modules/DankBar/Widgets/CpuTemperature.qml
+@@ -16,6 +16,11 @@
+ 
+     signal cpuTempClicked
+ 
++    // Display the Celsius reading from dgop in the user's chosen unit.
++    function displayTemp(celsius) {
++        return SettingsData.useFahrenheit ? Math.round(celsius * 9 / 5 + 32) : Math.round(celsius);
++    }
++
+     Component.onCompleted: {
+         DgopService.addRef(["cpu"]);
+     }
+@@ -58,7 +63,7 @@
+                             return "--";
+                         }
+ 
+-                        return Math.round(DgopService.cpuTemperature).toString();
++                        return root.displayTemp(DgopService.cpuTemperature).toString();
+                     }
+                     font.pixelSize: Theme.barTextSize(root.barThickness, root.barConfig?.fontScale, root.barConfig?.maximizeWidgetText)
+                     color: Theme.widgetTextColor
+@@ -94,12 +99,12 @@
+                     isMonospace: false
+                     text: {
+                         if (DgopService.cpuTemperature === undefined || DgopService.cpuTemperature === null || DgopService.cpuTemperature < 0) {
+-                            return "--°";
++                            return SettingsData.useFahrenheit ? "--°F" : "--°";
+                         }
+ 
+-                        return Math.round(DgopService.cpuTemperature) + "°";
++                        return root.displayTemp(DgopService.cpuTemperature) + (SettingsData.useFahrenheit ? "°F" : "°");
+                     }
+-                    reserveText: root.minimumWidth ? "88°" : ""
++                    reserveText: root.minimumWidth ? (SettingsData.useFahrenheit ? "188°F" : "88°") : ""
+                     width: Math.ceil(Math.max(implicitWidth, reservedWidth))
+                     horizontalAlignment: Text.AlignHCenter
+                     font.pixelSize: Theme.barTextSize(root.barThickness, root.barConfig?.fontScale, root.barConfig?.maximizeWidgetText)

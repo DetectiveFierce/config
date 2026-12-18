@@ -41,9 +41,19 @@ window-rule {
 }
 
 window-rule {
-    match app-id=r#"^(Codex|Chatgpt|ChatGPT|chatgpt|com\.anthropic\.Claude)$"#
+    match app-id=r#"^(Codex|Chatgpt|ChatGPT|chatgpt)$"#
     open-maximized true
     open-maximized-to-edges false
+}
+
+// Claude desktop restores its saved unmaximized bounds right after mapping,
+// which undoes open-maximized. A full-width column keeps it filling the
+// usable workspace (with gaps and rounded corners) either way.
+window-rule {
+    match app-id=r#"^com\.anthropic\.Claude$"#
+    open-maximized true
+    open-maximized-to-edges false
+    default-column-width { proportion 1.0; }
 }
 
 window-rule {

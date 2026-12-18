@@ -1,0 +1,12 @@
+#!/bin/sh
+# Rebuild phone-aliases.kdl after changing Mod binds.
+cd "$HOME/.config/niri" || exit 1
+{
+  echo '// Generated: Super+Alt mirrors every Caps/Hyper (Mod) bind for VNC clients'
+  echo '// such as RealVNC on iPhone, which cannot send Hyper. Regenerate with:'
+  echo '//   ~/.config/niri/binds/make-phone-aliases'
+  echo 'binds {'
+  grep -hE '^\s*Mod\+' binds/window-management.kdl binds/system.kdl | sed -E 's/^(\s*)Mod\+/\1Super+Alt+/; s/hotkey-overlay-title="[^"]*" ?//'
+  echo '}'
+} > binds/phone-aliases.kdl
+niri validate

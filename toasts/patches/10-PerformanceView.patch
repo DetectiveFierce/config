@@ -1,0 +1,11 @@
+--- a/Modules/ProcessList/PerformanceView.qml
++++ b/Modules/ProcessList/PerformanceView.qml
+@@ -64,7 +64,7 @@
+                 history: root.cpuHistory
+                 maxValue: 100
+                 showSecondary: false
+-                extraInfo: DgopService.cpuTemperature > 0 ? (DgopService.cpuTemperature.toFixed(0) + "°C") : ""
++                extraInfo: DgopService.cpuTemperature > 0 ? (SettingsData.useFahrenheit ? ((DgopService.cpuTemperature * 9 / 5 + 32).toFixed(0) + "°F") : (DgopService.cpuTemperature.toFixed(0) + "°C")) : ""
+                 extraInfoColor: DgopService.cpuTemperature > 80 ? Theme.error : (DgopService.cpuTemperature > 60 ? Theme.warning : Theme.surfaceVariantText)
+             }
+ 

@@ -1,0 +1,12 @@
+[Unit]
+Description=Ly on tty2 with a one-shot remote autologin (started by ly-remote-login)
+After=systemd-user-sessions.service
+Conflicts=getty@tty2.service ly@tty2.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/ly-dm -c /run/ly-remote
+StandardInput=tty
+TTYPath=/dev/tty2
+TTYReset=yes
+TTYVHangup=yes

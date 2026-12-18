@@ -1,0 +1,14 @@
+[Unit]
+Description=Aggressive fan curve + load-based turbo for NucBox K3 Pro (IT5570 EC)
+After=multi-user.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -I /usr/local/bin/k3-fan.py
+# Always leave turbo enabled if the daemon stops or crashes
+ExecStopPost=/bin/sh -c 'echo 0 > /sys/devices/system/cpu/intel_pstate/no_turbo'
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

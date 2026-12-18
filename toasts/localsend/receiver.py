@@ -30,8 +30,7 @@ GROUP = '224.0.0.167'
 log = logging.getLogger('localsend')
 
 def download_dir():
-    result = subprocess.run(['xdg-user-dir', 'DOWNLOAD'], capture_output=True, text=True)
-    return Path(result.stdout.strip()) if result.returncode == 0 and result.stdout.strip() else Path.home() / 'Downloads'
+    return Path.home() / 'LocalSend'
 
 def certificate(state):
     state.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -123,7 +122,7 @@ async def clipboard(paths, files):
 class Receiver:
     def __init__(self, downloads, fingerprint, approve=ask, copy=clipboard, inform=notify):
         self.downloads = downloads
-        self.info = dict(alias=f'{socket.gethostname()} (Downloads)', version='2.1', deviceModel='Linux', deviceType='desktop', fingerprint=fingerprint, port=PORT, protocol='https', download=False)
+        self.info = dict(alias=f'{socket.gethostname()} (LocalSend)', version='2.1', deviceModel='Linux', deviceType='desktop', fingerprint=fingerprint, port=PORT, protocol='https', download=False)
         self.approve, self.copy, self.inform = approve, copy, inform
         self.session = None
         self.pending = False
@@ -167,7 +166,7 @@ class Receiver:
                 raise web.HTTPBadRequest(text='Invalid metadata')
             self.downloads.mkdir(parents=True, exist_ok=True)
             if sum(f['size'] for f in files.values()) > shutil.disk_usage(self.downloads).free:
-                raise web.HTTPInsufficientStorage(text='Not enough space in Downloads')
+                raise web.HTTPInsufficientStorage(text='Not enough space in LocalSend')
             if not await self.approve(str(data['info'].get('alias', 'Unknown device')), files):
                 log.info('Transfer rejected')
                 raise web.HTTPForbidden(text='Rejected')
@@ -222,10 +221,10 @@ class Receiver:
                 paths = [s['done'][key] for key in s['files']]
                 try:
                     await self.copy(paths, s['files'])
-                    await self.inform('LocalSend received', f'{len(paths)} file(s) saved to Downloads and copied to clipboard.')
+                    await self.inform('LocalSend received', f'{len(paths)} file(s) saved to LocalSend and copied to clipboard.')
                 except Exception:
                     log.exception('Clipboard update failed')
-                    await self.inform('LocalSend received', 'Saved to Downloads. Clipboard update failed; see service logs.')
+                    await self.inform('LocalSend received', 'Saved to LocalSend. Clipboard update failed; see service logs.')
                 self.session = None
                 shutil.rmtree(s['staging'], ignore_errors=True)
             return web.Response()

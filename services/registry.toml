@@ -1,0 +1,44 @@
+# Each group is independently selectable. Only login entry points go here.
+[desktop]
+units = ["cliphist-text.service", "cliphist-image.service", "wallpaper-daemon.service", "wallpaper-switch.timer", "vicinae.service"]
+commands = ["wl-paste", "cliphist", "awww", "awww-daemon", "vicinae", "~/.local/bin/wm-wallpaper-switcher"]
+
+[shell]
+units = ["dms.service"]
+target = "niri.service"
+commands = ["dms", "qs", "~/.local/bin/dms-toasts"]
+files = ["~/.config/systemd/user/dms.service.d/toast-layout.conf", "~/.config/dms-toasts/manage.py"]
+
+[localsend]
+units = ["localsend-receiver.service"]
+commands = ["~/.local/bin/dms-toasts", "~/.local/state/dms-toasts/localsend-venv/bin/python", "wl-copy", "notify-send"]
+
+[storage]
+units = ["storage-advisor-activity.service", "storage-advisor-analyze.timer", "storage-advisor-full.timer"]
+commands = ["~/.local/bin/storage-advisor"]
+files = ["~/config/storage-advisor/storage_advisor/activityd.py"]
+
+[audio]
+units = ["audio-auto-route.service"]
+commands = ["amixer", "pactl", "~/.local/bin/audio-auto-route"]
+files = ["~/.config/niri-local/audio.env"]
+
+[wake]
+units = ["wm-resume-guard.service"]
+commands = ["~/.local/bin/wm-resume-guard", "hyprlock", "niri", "jq", "gdbus"]
+
+[tunnel]
+units = ["semester-vnc-tunnel.service"]
+commands = ["ssh"]
+
+[remote]
+units = ["claude-remote-vnc.service"]
+commands = ["wayvnc", "tailscale"]
+
+[sync]
+units = ["syncthing.service"]
+commands = ["syncthing"]
+
+[agent]
+units = ["ssh-agent.socket"]
+commands = ["ssh-agent", "ssh-add"]

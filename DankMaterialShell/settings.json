@@ -1,7 +1,7 @@
 {
   "currentThemeName": "custom",
   "currentThemeCategory": "custom",
-  "customThemeFile": "~/.config/DankMaterialShell/themes/hate-of-nature-dms/theme.json",
+  "customThemeFile": "~/.config/dms/themes/hate-of-nature-dms/theme.json",
   "cornerRadius": 12,
   "niriLayoutBorderSize": 2,
   "clockFormat": "12h",
@@ -73,7 +73,11 @@
           "enabled": true
         },
         {
-          "id": "cpuUsage",
+          "id": "cpuTurbo",
+          "enabled": true
+        },
+        {
+          "id": "cpuTemp",
           "enabled": true
         },
         {

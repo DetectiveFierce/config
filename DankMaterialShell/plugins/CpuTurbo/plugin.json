@@ -1,0 +1,11 @@
+{
+  "id": "cpuTurbo",
+  "name": "CPU Usage + Turbo",
+  "description": "CPU usage pill with a lightning bolt next to the chip while Intel turbo boost is enabled",
+  "version": "1.0.0",
+  "author": "DetectiveFierce",
+  "type": "widget",
+  "capabilities": ["dankbar-widget", "monitoring"],
+  "component": "./CpuTurboWidget.qml",
+  "icon": "memory"
+}

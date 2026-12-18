@@ -1,0 +1,13 @@
+#!/bin/sh
+# Reboot so GRUB auto-boots Arch Linux once (no menu wait). Tailscale and
+# sshd come up before login, so the machine is reachable again in ~1 min.
+set -eu
+CFG=/boot/grub/grub.cfg
+ENV=/boot/grub/grubenv
+grep -q remote_boot "$CFG" || { echo "reboot-remote: GRUB support missing; run setup-remote-reboot.sh" >&2; exit 1; }
+id="$(sed -n "s/^menuentry 'Arch Linux' .*\$menuentry_id_option '\([^']*\)'.*/\1/p" "$CFG" | head -n1)"
+[ -n "$id" ] || { echo "reboot-remote: could not find the Arch Linux entry id" >&2; exit 1; }
+grub-editenv "$ENV" set remote_boot=1 next_entry="$id"
+sync
+echo "reboot-remote: GRUB will boot '$id' without waiting. Rebooting now."
+exec systemctl reboot

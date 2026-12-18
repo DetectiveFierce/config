@@ -1,0 +1,5 @@
+# Read-only inventory. Never enable machine services from the user manager.
+session = ["ly@tty2.service", "NetworkManager.service", "bluetooth.service", "logid.service"]
+remote = ["sshd.service", "tailscaled.service", "remote-boot-clear.service"]
+hardware = ["cpupower.service", "k3-fan.service"]
+storage = ["storage-advisor-root.service", "fstrim.timer"]

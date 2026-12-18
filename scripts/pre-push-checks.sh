@@ -33,7 +33,11 @@ while IFS= read -r -d '' script; do
 done < <(find ./bin -maxdepth 1 -type f -print0 | sort -z)
 
 for script in "${shell_scripts[@]}"; do
-  bash -n "$script"
+  if head -n1 "$script" | grep -q python; then
+    python3 -c 'import ast,sys,pathlib; ast.parse(pathlib.Path(sys.argv[1]).read_text())' "$script"
+  else
+    bash -n "$script"
+  fi
   printf '  [ok] %s\n' "$script"
 done
 

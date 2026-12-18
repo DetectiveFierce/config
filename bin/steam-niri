@@ -1,0 +1,8 @@
+#!/bin/sh
+
+# Make Steam's Chromium UI behave on niri/xwayland-satellite.
+export DISABLE_GAMESCOPE_WSI=1
+unset ENABLE_GAMESCOPE_WSI
+
+# `-system-composer` is the niri-documented workaround.
+exec /usr/bin/steam -system-composer "$@"

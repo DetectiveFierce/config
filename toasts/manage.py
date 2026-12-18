@@ -249,7 +249,7 @@ def install(restart=True):
         run('fc-cache', DATA/'fonts/dms-toasts')
     run('systemctl','--user','daemon-reload')
     apply_changes(restart=restart, tests=False)
-    run('systemctl','--user','enable','localsend-receiver.service')
+    run(repo/'dotfiles', 'services', 'enable', 'localsend')
     if restart:
         run('systemctl','--user','restart','localsend-receiver.service')
     log('Installed. Migration backups are in '+str(STATE/'migration-backups'))

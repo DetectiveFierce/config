@@ -1,0 +1,14 @@
+[Unit]
+Description=Automatically route audio between headphones and HDMI monitor
+Wants=pipewire-pulse.service wireplumber.service
+After=pipewire.service pipewire-pulse.service wireplumber.service graphical-session.target
+
+[Service]
+Type=simple
+EnvironmentFile=%h/.config/niri-local/audio.env
+ExecStart=%h/.local/bin/audio-auto-route
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

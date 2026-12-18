@@ -1,0 +1,6 @@
+#!/bin/sh
+# After a suspend-deep resume, return the default sleep mode to s2idle.
+[ "$1" = post ] || exit 0
+[ -e /run/suspend-deep.flag ] || exit 0
+echo s2idle > /sys/power/mem_sleep
+rm -f /run/suspend-deep.flag

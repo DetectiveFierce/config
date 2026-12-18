@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# reboot-ssh — reboot so the PC comes back reachable over Tailscale/SSH.
+# GRUB skips its menu once and boots Arch; the disk unlocks via TPM; sshd and
+# tailscaled start before anyone logs in. Afterwards, SSH back in and run
+# `unlock-desktop` to log in to niri with your password.
+set -euo pipefail
+
+if ! sudo -n -l /usr/local/bin/reboot-remote >/dev/null 2>&1; then
+  echo "reboot-ssh: remote boot is not configured. See ~/config/MIGRATION.md" >&2
+  exit 1
+fi
+
+if [[ "${1:-}" != -y ]]; then
+  # This shell dies with the reboot, so it cannot reconnect by itself.
+  echo "Tip: to reboot AND have it reconnect + log in automatically, run this"
+  echo "     on mind-palace instead:   ssh mind-palace   then   reboot-pc"
+  printf 'Reboot %s now? It will boot Arch automatically and rejoin Tailscale in ~1 min. [y/N] ' "$(cat /proc/sys/kernel/hostname)"
+  read -r answer
+  [[ "$answer" == [yY]* ]] || { echo "Cancelled."; exit 1; }
+fi
+
+echo "Rebooting. Reconnect in about a minute, then run: unlock-desktop"
+exec sudo -n /usr/local/bin/reboot-remote

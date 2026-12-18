@@ -1,0 +1,10 @@
+[Unit]
+Description=Clear the one-shot GRUB remote_boot flag
+RequiresMountsFor=/boot
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/grub-editenv /boot/grub/grubenv unset remote_boot
+
+[Install]
+WantedBy=multi-user.target

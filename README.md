@@ -54,27 +54,9 @@ such as `.local/share/wallpapers`, exists only in the Dotter map.
 
 ## First-time setup
 
-Install Dotter (`dotter-rs` on Arch), then:
-
-```bash
-git clone https://github.com/DetectiveFierce/config.git ~/config
-cd ~/config
-cp .dotter/local.toml.example .dotter/local.toml
-printf 'include "machine-profiles/desktop.kdl"\n' > niri/machine.kdl
-printf 'source = $HOME/.config/hypr/profiles/desktop.conf\n' > hypr/machine.conf
-dotter deploy --dry-run
-dotter deploy
-./dotfiles bootstrap
-./dotfiles doctor
-./scripts/pre-push-checks.sh
-```
-
-Use the `laptop` profiles instead on a laptop. The local Dotter file and both
-machine selectors are intentionally ignored by Git.
-
-If the first deploy finds pre-existing files or links, inspect the dry-run.
-Back up anything not already represented in this repository before using
-`dotter deploy --force` to replace it.
+Follow [MIGRATION.md](MIGRATION.md) for a clean Niri machine and [AGENTS.md](AGENTS.md) for ownership and change procedures.
+Run `./dotfiles services status` for the user service registry and system inventory.
+The optional bootstrap downloads dependencies, builds the picker and enables desktop services.
 
 ## Daily commands
 

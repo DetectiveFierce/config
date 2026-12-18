@@ -1,0 +1,41 @@
+#!/bin/bash
+# Log the invoking user into niri on tty2 via a one-shot ly autologin.
+# Run through sudo (sudo's password prompt is the login password check).
+set -euo pipefail
+user="${SUDO_USER:-}"
+[[ "$user" == "shared-psychosis" ]] || { echo "ly-remote-login: run as shared-psychosis via sudo" >&2; exit 1; }
+uid="$(id -u "$user")"
+
+graphical_session() {
+  loginctl list-sessions --no-legend 2>/dev/null | while read -r sid suid _; do
+    [[ "$suid" == "$uid" ]] || continue
+    t="$(loginctl show-session "$sid" -p Type --value 2>/dev/null)"
+    s="$(loginctl show-session "$sid" -p State --value 2>/dev/null)"
+    if [[ "$t" == wayland || "$t" == x11 ]] && [[ "$s" != closing ]]; then echo "$sid"; fi
+  done | head -n1
+}
+
+if [[ -n "$(graphical_session)" ]]; then
+  echo "ly-remote-login: $user already has a desktop session"; exit 0
+fi
+
+rm -rf /run/ly-remote
+cp -a /etc/ly /run/ly-remote
+sed -i -E \
+  -e 's/^auto_login_user[[:space:]]*=.*/auto_login_user = '"$user"'/' \
+  -e 's/^auto_login_session[[:space:]]*=.*/auto_login_session = niri/' \
+  /run/ly-remote/config.ini
+grep -q "^auto_login_user = $user$" /run/ly-remote/config.ini \
+  && grep -q "^auto_login_session = niri$" /run/ly-remote/config.ini \
+  || { echo "ly-remote-login: could not set autologin in config" >&2; exit 1; }
+
+chvt 2 || true
+systemctl restart ly-remote.service
+
+for _ in $(seq 60); do
+  sid="$(graphical_session)"
+  if [[ -n "$sid" ]]; then echo "ly-remote-login: desktop session $sid started"; exit 0; fi
+  sleep 0.5
+done
+echo "ly-remote-login: no desktop session after 30 s (see: journalctl -u ly-remote)" >&2
+exit 1

@@ -9,14 +9,13 @@ if [ "$uid" = 0 ]; then
     exit 2
 fi
 make -C "$repo/storage-advisor/native" TARGET_UID="$uid"
-install -d "$home/.local/bin" "$home/.config/DankMaterialShell/plugins" "$home/.config/systemd/user"
+install -d "$home/.local/bin" "$home/.config/dms/plugins" "$home/.config/systemd/user"
 ln -sfn "$repo/bin/storage-advisor" "$home/.local/bin/storage-advisor"
-ln -sfn "$repo/DankMaterialShell/plugins/StorageAdvisor" "$home/.config/DankMaterialShell/plugins/StorageAdvisor"
+ln -sfn "$repo/DankMaterialShell/plugins/StorageAdvisor" "$home/.config/dms/plugins/StorageAdvisor"
 for unit in "$repo"/systemd-user/storage-advisor*; do
     ln -sfn "$unit" "$home/.config/systemd/user/${unit##*/}"
 done
-systemctl --user daemon-reload
-systemctl --user enable --now storage-advisor-activity.service storage-advisor-analyze.timer storage-advisor-full.timer
+"$repo/dotfiles" services enable storage --now
 pkexec /usr/bin/env STORAGE_ADVISOR_UID="$uid" STORAGE_ADVISOR_HOME="$home" \
     /bin/sh "$repo/storage-advisor/native/install-root.sh"
 dms restart

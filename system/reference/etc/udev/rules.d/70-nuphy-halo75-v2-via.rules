@@ -1,0 +1,2 @@
+# Allow the active desktop user to access the NuPhy Halo75 V2 VIA HID interfaces.
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="19f5", ATTRS{idProduct}=="32f5", MODE="0660", TAG+="uaccess"

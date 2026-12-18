@@ -7,13 +7,33 @@ depends = []
 # application expects it. This keeps XDG implementation details out of the
 # repository layout.
 [default.files]
+"desktop/environment.d/60-niri-path.conf" = "~/.config/environment.d/60-niri-path.conf"
+"desktop/Thunar/accels.scm" = "~/.config/Thunar/accels.scm"
+"desktop/Thunar/uca.xml" = "~/.config/Thunar/uca.xml"
+"desktop/chrome-flags.conf" = "~/.config/chrome-flags.conf"
+"desktop/claude-desktop-flags.conf" = "~/.config/claude-desktop-flags.conf"
+"desktop/fontconfig/conf.d/09-Directories.conf" = "~/.config/fontconfig/conf.d/09-Directories.conf"
+"desktop/fontconfig/conf.d/19-DefaultProperties.conf" = "~/.config/fontconfig/conf.d/19-DefaultProperties.conf"
+"desktop/fontconfig/conf.d/19-DisplayProperties.conf" = "~/.config/fontconfig/conf.d/19-DisplayProperties.conf"
+"desktop/fontconfig/conf.d/39-Aliases.conf" = "~/.config/fontconfig/conf.d/39-Aliases.conf"
+"desktop/fontconfig/conf.d/78-Reject.conf" = "~/.config/fontconfig/conf.d/78-Reject.conf"
+"desktop/gtk-3.0/settings.ini" = "~/.config/gtk-3.0/settings.ini"
+"desktop/gtk-4.0/settings.ini" = "~/.config/gtk-4.0/settings.ini"
+"desktop/mimeapps.list" = "~/.config/mimeapps.list"
+"desktop/sioyek/prefs_user.config" = "~/.config/sioyek/prefs_user.config"
+"applications/cursor.desktop" = "~/.local/share/applications/cursor.desktop"
+"applications/mpv.desktop" = "~/.local/share/applications/mpv.desktop"
+"applications/overwatch-niri.desktop" = "~/.local/share/applications/overwatch-niri.desktop"
+"applications/rstudio.desktop" = "~/.local/share/applications/rstudio.desktop"
+"applications/steam.desktop" = "~/.local/share/applications/steam.desktop"
+
 "zsh/.zshrc" = "~/.zshrc"
 bin = "~/.local/bin"
 "applications/pi-gui.desktop" = "~/.local/share/applications/pi-gui.desktop"
 "applications/pi-gui.svg" = "~/.local/share/icons/hicolor/scalable/apps/pi-gui.svg"
 wallpapers = "~/.local/share/wallpapers"
 systemd-user = "~/.config/systemd/user"
-"toasts" = "~/.config/dms-toasts"
+toasts = { type = "symbolic", target = "~/.config/dms-toasts", recurse = false }
 vicinae = "~/.config/vicinae"
 vicinae-themes = "~/.local/share/vicinae/themes"
 "GTK Theme" = "~/.local/share/themes/Dark-Green-Jungle"
@@ -30,12 +50,14 @@ rstudio = "~/.config/rstudio"
 # configuration, so list only the deployable parts instead of linking the
 # entire repository directory.
 "Cursor/User" = "~/.config/Cursor/User"
-"DankMaterialShell/firefox.css" = "~/.config/DankMaterialShell/firefox.css"
-"DankMaterialShell/plugin_settings.json" = "~/.config/DankMaterialShell/plugin_settings.json"
-"DankMaterialShell/plugins" = "~/.config/DankMaterialShell/plugins"
-"DankMaterialShell/settings.json" = "~/.config/DankMaterialShell/settings.json"
-"DankMaterialShell/themes" = "~/.config/DankMaterialShell/themes"
-"DankMaterialShell/zen.css" = "~/.config/DankMaterialShell/zen.css"
+"DankMaterialShell/firefox.css" = "~/.config/dms/firefox.css"
+"DankMaterialShell/plugin_settings.json" = "~/.config/dms/plugin_settings.json"
+"DankMaterialShell/plugins/CpuTurbo" = { type = "symbolic", target = "~/.config/dms/plugins/CpuTurbo", recurse = false }
+"DankMaterialShell/plugins/MemUsageGb" = { type = "symbolic", target = "~/.config/dms/plugins/MemUsageGb", recurse = true }
+"DankMaterialShell/plugins/StorageAdvisor" = { type = "symbolic", target = "~/.config/dms/plugins/StorageAdvisor", recurse = false }
+"DankMaterialShell/settings.json" = "~/.config/dms/settings.json"
+"DankMaterialShell/themes" = "~/.config/dms/themes"
+"DankMaterialShell/zen.css" = "~/.config/dms/zen.css"
 
 "hypr/assets" = "~/.config/hypr/assets"
 "hypr/bin/hypr-alttab" = "~/.config/hypr/bin/hypr-alttab"
@@ -71,3 +93,6 @@ rstudio = "~/.config/rstudio"
 # Config files remain symlinks into this repository, so editing either the
 # repository file or its deployed path changes the same file immediately.
 default_target_type = "symbolic"
+
+[autostart.files]
+"services/autostart" = "~/.config/autostart"

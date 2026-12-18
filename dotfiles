@@ -16,6 +16,7 @@ Usage:
   dotfiles status
   dotfiles doctor
   dotfiles bootstrap
+  dotfiles services [status|plan|enable|disable] [GROUP ...] [--now]
 
 Commands:
   apply      Deploy the selected Dotter packages.
@@ -23,6 +24,7 @@ Commands:
   status     Preview changes Dotter would make.
   doctor     Validate Dotter configuration and pinned dependencies.
   bootstrap  Install pinned shell dependencies and enable user services.
+  services   Inspect or manage named startup groups. See services --help.
 
 Run `dotter --help` for deployment options. In particular, use `-d` for a
 dry run and `-f` only when you intend to replace conflicting targets.
@@ -121,9 +123,7 @@ bootstrap() {
   # Reproducible DMS toast UI, fonts, and background receiver.
   python3 "$DOTFILES_DIR/toasts/manage.py" install --no-restart
 
-  systemctl --user daemon-reload
-  systemctl --user enable cliphist-text.service cliphist-image.service wallpaper-daemon.service wallpaper-switch.timer
-  systemctl --user add-wants niri.service dms.service
+  "$DOTFILES_DIR/dotfiles" services enable desktop shell
 
   echo "Bootstrap complete. Oh My Zsh and Zsh prompt dependencies are pinned."
 }
@@ -165,6 +165,7 @@ main() {
     remove) run_dotter undeploy "$@" ;;
     status) run_dotter deploy --dry-run "$@" ;;
     doctor) doctor "$@" ;;
+    services) python3 "$DOTFILES_DIR/services/manage.py" "$@" ;;
     bootstrap) bootstrap "$@" ;;
     -h|--help|help) usage ;;
     *)

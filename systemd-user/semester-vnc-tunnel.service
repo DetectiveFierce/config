@@ -1,0 +1,13 @@
+[Unit]
+Description=Private SSH tunnel for BU semester mirror browser
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/ssh -N -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -L 127.0.0.1:6080:127.0.0.1:6080 mind-palace
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

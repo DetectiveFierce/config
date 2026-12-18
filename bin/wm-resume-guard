@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# wm-resume-guard — keep the PC locked with monitors off after a
+# Wake-on-LAN resume.
+#
+# Listens for logind's PrepareForSleep signal. On resume it asks the kernel
+# what woke the machine:
+#   - /sys/power/pm_wakeup_irq names the interrupt that ended the suspend
+#     (the kernel clears it at the start of every suspend); if that IRQ
+#     belongs to the PCIe port the Ethernet card sits behind, or
+#   - the NIC's own wakeup counter went up while asleep,
+# then it was a network wake: make sure the session is locked and power the
+# monitors off. A keyboard/mouse/power-button wake is left alone.
+#
+#   wm-resume-guard            run the listener (used by the systemd unit)
+#   wm-resume-guard --check    print what it would decide right now
+set -euo pipefail
+PATH="$HOME/.local/bin:$PATH"
+
+IFACE="${WM_RESUME_GUARD_IFACE:-enp44s0}"
+SYS="${WM_RESUME_GUARD_SYS:-/sys}"         # overridable for tests
+PROC="${WM_RESUME_GUARD_PROC:-/proc}"
+
+nic_dev="$SYS/class/net/$IFACE/device"
+
+log() { printf 'wm-resume-guard: %s\n' "$*" >&2; }
+
+nic_wake_count() {
+  cat "$nic_dev/power/wakeup_active_count" 2>/dev/null || echo 0
+}
+
+# PCI address of the bridge/port the NIC hangs off, e.g. 0000:00:1c.0
+nic_port() {
+  local dev
+  dev="$(readlink -f "$nic_dev" 2>/dev/null)" || return 0
+  basename "$(dirname "$dev")"
+}
+
+# Prints "lan" or "other: <reason>"
+wake_source() {
+  local before="${1:-}" irq line port after
+  port="$(nic_port)"
+  irq="$(cat "$SYS/power/pm_wakeup_irq" 2>/dev/null || true)"
+  if [[ "$irq" =~ ^[0-9]+$ ]]; then
+    line="$(grep -E "^[[:space:]]*${irq}:" "$PROC/interrupts" || true)"
+    if [[ -n "$port" && "$line" == *"$port"* ]]; then
+      echo "lan"; return
+    fi
+  fi
+  after="$(nic_wake_count)"
+  if [[ -n "$before" && "$after" =~ ^[0-9]+$ && "$after" -gt "$before" ]]; then
+    echo "lan"; return
+  fi
+  echo "other: irq=${irq:-none} (${line:+${line//  / }}) nic_count=${before:-?}->${after}"
+}
+
+on_lan_wake() {
+  log "woken by Wake-on-LAN: locking and keeping monitors off"
+  if ! pgrep -x hyprlock >/dev/null; then
+    setsid -f wm-lock-niri >/dev/null 2>&1 || log "could not start wm-lock-niri"
+  fi
+  # Outputs come back on during resume and may re-light as they
+  # re-enumerate, so repeat the DPMS-off a few times over ~8 s.
+  for delay in 0 1 1 1 2 3; do   # cumulative: 0,1,2,3,5,8 s
+    sleep "$delay"
+    niri msg action power-off-monitors >/dev/null 2>&1 || true
+  done &
+}
+
+if [[ "${1:-}" == --check ]]; then
+  echo "nic port:        $(nic_port)"
+  echo "nic wake count:  $(nic_wake_count)"
+  echo "pm_wakeup_irq:   $(cat "$SYS/power/pm_wakeup_irq" 2>/dev/null || echo none)"
+  echo "decision:        $(wake_source)"
+  exit 0
+fi
+
+command -v gdbus >/dev/null || { log "gdbus not found"; exit 1; }
+
+count_before=""
+log "listening for suspend/resume (iface $IFACE, port $(nic_port))"
+gdbus monitor --system \
+    --dest org.freedesktop.login1 \
+    --object-path /org/freedesktop/login1 |
+while IFS= read -r line; do
+  case "$line" in
+    *"PrepareForSleep (true,)"*)
+      count_before="$(nic_wake_count)"
+      ;;
+    *"PrepareForSleep (false,)"*)
+      sleep 0.3
+      src="$(wake_source "$count_before")"
+      if [[ "$src" == lan ]]; then
+        on_lan_wake
+      else
+        log "resumed ($src) — leaving screens alone"
+      fi
+      count_before=""
+      ;;
+  esac
+done

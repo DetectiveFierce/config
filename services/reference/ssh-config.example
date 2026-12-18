@@ -1,0 +1,5 @@
+# Merge only after replacing the placeholders. Keep the real file private.
+Host mind-palace
+    HostName HOSTNAME
+    User ACCOUNT
+    IdentityFile ~/.ssh/KEYFILE

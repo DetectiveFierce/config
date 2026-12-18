@@ -1,0 +1,17 @@
+#!/bin/sh
+# Remote-safe reboot: when grubenv has remote_boot=1 (set by
+# /usr/local/bin/reboot-remote), boot the default/next entry immediately
+# instead of waiting at the menu, and clear the flag so it only applies once.
+# Runs after 00_header, so it overrides the timeout set there.
+cat <<'EOF'
+if [ "${remote_boot}" = "1" ] ; then
+  set remote_boot=
+  if [ "${env_block}" ] ; then
+    save_env -f "${env_block}" remote_boot
+  else
+    save_env remote_boot
+  fi
+  set timeout_style=hidden
+  set timeout=0
+fi
+EOF

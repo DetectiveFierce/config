@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Lock the session, then suspend once using S3 "deep" sleep.
+# Needs the root helper /usr/local/bin/suspend-deep and its sudoers rule
+# (see MIGRATION.md). Wake remotely with:
+#   ssh mind-palace .local/bin/wake-pc
+set -euo pipefail
+PATH="$HOME/.local/bin:$PATH"
+
+notify() { command -v notify-send >/dev/null 2>&1 && notify-send -a "Suspend" "$1" || true; printf 'wm-suspend-deep: %s\n' "$1" >&2; }
+
+if ! sudo -n -l /usr/local/bin/suspend-deep >/dev/null 2>&1; then
+  notify "Deep suspend unavailable, locking only"
+  exec wm-lock-niri
+fi
+
+# Lock first, and never suspend an unlocked session.
+if ! pgrep -u "$UID" -x hyprlock >/dev/null; then
+  setsid -f wm-lock-niri >/dev/null 2>&1
+  for _ in $(seq 40); do
+    pgrep -u "$UID" -x hyprlock >/dev/null && break
+    sleep 0.05
+  done
+  sleep 0.4  # let hyprlock finish taking the session lock
+fi
+if ! pgrep -u "$UID" -x hyprlock >/dev/null; then
+  notify "lock screen did not start; not suspending"
+  exec wm-lock-niri
+fi
+
+exec sudo -n /usr/local/bin/suspend-deep

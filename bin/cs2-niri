@@ -1,0 +1,12 @@
+#!/bin/sh
+
+# Keep Steam's UI stable on niri/xwayland-satellite.
+export DISABLE_GAMESCOPE_WSI=1
+unset ENABLE_GAMESCOPE_WSI
+
+# Run CS2 under gamescope so cursor grab and relative mouse input stay reliable.
+exec /usr/bin/gamescope \
+  -f \
+  --backend sdl \
+  --force-grab-cursor \
+  -- /usr/bin/steam -system-composer -applaunch 730

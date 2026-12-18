@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+: "${CARD:?Set CARD in niri-local/audio.env}" "${HEADPHONE_JACK_NUMID:?}" "${ANALOG_SINK:?}" "${HDMI_SINK:?}" "${MIC_SOURCE:?}"
+STATE_FILE="${XDG_RUNTIME_DIR:-/tmp}/audio-auto-route.state"
+
+get_jack_state() {
+  amixer -c "$CARD" cget "numid=${HEADPHONE_JACK_NUMID}" | awk -F= '/: values=/{print $2}'
+}
+
+sink_exists() {
+  pactl list short sinks | awk '{print $2}' | grep -Fxq "$1"
+}
+
+source_exists() {
+  pactl list short sources | awk '{print $2}' | grep -Fxq "$1"
+}
+
+wait_for_audio() {
+  until sink_exists "$ANALOG_SINK" && sink_exists "$HDMI_SINK" && source_exists "$MIC_SOURCE"; do
+    sleep 1
+  done
+
+  # The saved ALSA state previously restored capture at +30 dB, which clips
+  # this adapter at full scale. Keep the physical preamp at unity gain.
+  amixer -q -c "$CARD" sset Capture 11 cap
+  amixer -q -c "$CARD" sset "Mic Boost" 0
+  pactl set-default-source "$MIC_SOURCE"
+  pactl set-source-mute "$MIC_SOURCE" 0
+}
+
+move_streams_to_sink() {
+  local sink="$1"
+  pactl list short sink-inputs | awk '{print $1}' | while read -r input_id; do
+    [ -n "$input_id" ] && pactl move-sink-input "$input_id" "$sink" || true
+  done
+}
+
+apply_route() {
+  local target_sink="$1"
+
+  if sink_exists "$target_sink"; then
+    pactl set-default-sink "$target_sink"
+    move_streams_to_sink "$target_sink"
+  fi
+}
+
+route_once() {
+  local jack_state
+  local desired
+
+  jack_state="$(get_jack_state)"
+  desired="hdmi"
+
+  if [ "$jack_state" = "on" ]; then
+    desired="analog"
+  fi
+
+  if [ -f "$STATE_FILE" ] && [ "$(cat "$STATE_FILE")" = "$desired" ]; then
+    return
+  fi
+
+  if [ "$desired" = "analog" ]; then
+    apply_route "$ANALOG_SINK"
+  else
+    apply_route "$HDMI_SINK"
+  fi
+
+  printf '%s\n' "$desired" > "$STATE_FILE"
+}
+
+wait_for_audio
+route_once
+
+while true; do
+  route_once
+  sleep 1
+done

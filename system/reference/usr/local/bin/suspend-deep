@@ -1,0 +1,15 @@
+#!/bin/sh
+# Suspend once using S3 "deep" sleep. The sleep hook
+# 50-suspend-deep-restore switches back to s2idle after resume, so normal
+# suspends (idle timer, power menu) are unchanged.
+set -eu
+MEM_SLEEP=/sys/power/mem_sleep
+FLAG=/run/suspend-deep.flag
+grep -qw deep "$MEM_SLEEP" || { echo "suspend-deep: deep not supported" >&2; exit 1; }
+: > "$FLAG"
+echo deep > "$MEM_SLEEP"
+if ! systemctl suspend; then
+  echo s2idle > "$MEM_SLEEP"
+  rm -f "$FLAG"
+  exit 1
+fi

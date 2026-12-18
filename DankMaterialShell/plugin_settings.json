@@ -4,5 +4,8 @@
   },
   "storageAdvisor": {
     "enabled": true
+  },
+  "cpuTurbo": {
+    "enabled": true
   }
 }

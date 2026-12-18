@@ -263,9 +263,37 @@ export PATH
 export PATH="$HOME/.local/bin:$PATH"
 # <<< Codex installer <<<
 
-# SSH agent for laptop key
-if ! pgrep -u "$USER" ssh-agent >/dev/null; then
-    eval "$(ssh-agent -s)" >/dev/null 2>&1
+# Use the managed local socket only when no agent was supplied (e.g. SSH forwarding).
+if [[ -n ${XDG_RUNTIME_DIR-} && -S "$XDG_RUNTIME_DIR/ssh-agent.socket" ]]; then
+  export SSH_AUTH_SOCK="${SSH_AUTH_SOCK:-$XDG_RUNTIME_DIR/ssh-agent.socket}"
+  if [[ $SSH_AUTH_SOCK == "$XDG_RUNTIME_DIR/ssh-agent.socket" && -f "$HOME/.ssh/laptop-key" ]]; then
+    ssh-add -l 2>/dev/null | grep -q laptop-key ||
+      setsid -w env SSH_ASKPASS_REQUIRE=never ssh-add "$HOME/.ssh/laptop-key" </dev/null >/dev/null 2>&1 || true
+  fi
 fi
-ssh-add -l 2>/dev/null | grep -q laptop-key ||
-  ssh-add ~/.ssh/laptop-key >/dev/null 2>&1 || true
+
+# Remote-safe reboot guard (SSH shells only). A plain reboot stops at the
+# GRUB menu, so the PC never rejoins Tailscale. `reboot -ssh` skips the menu
+# once (see ~/config/bin/reboot-ssh); afterwards run `unlock-desktop`.
+if [[ -n ${SSH_CONNECTION-} ]]; then
+  reboot() {
+    if [[ ${1-} == -ssh || ${1-} == --ssh ]]; then
+      shift
+      reboot-ssh "$@"
+      return
+    fi
+    print -P "%F{yellow}Warning:%f you are connected over SSH. A plain reboot waits at the GRUB"
+    print    "boot menu, so this PC will NOT rejoin Tailscale until someone picks Arch Linux"
+    print    "at the keyboard. Use 'reboot -ssh' to reboot and come back reachable."
+    if read -q "?Reboot anyway (not rejoinable)? [y/N] "; then
+      print
+      command sudo reboot "$@"
+    else
+      print "\nCancelled. Run: reboot -ssh"
+      return 1
+    fi
+  }
+  sudo() {
+    if [[ ${1-} == reboot ]]; then shift; reboot "$@"; else command sudo "$@"; fi
+  }
+fi

@@ -1,0 +1,16 @@
+[Unit]
+Description=Remote view of the desktop (incl. the Claude app's browser pane) over Tailscale only
+Documentation=man:wayvnc(1)
+PartOf=graphical-session.target
+After=graphical-session.target tailscaled.service
+
+[Service]
+Type=simple
+# Listen only on this machine's Tailscale IPv4 address, never on the LAN.
+# WAYLAND_DISPLAY comes from the niri session's systemd environment import.
+ExecStart=/bin/sh -c 'ip=$(/usr/bin/tailscale ip -4 | head -n1); [ -n "$ip" ] || exit 1; exec /usr/bin/wayvnc --max-fps=20 "$ip" 5900'
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=graphical-session.target

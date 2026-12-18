@@ -21,7 +21,8 @@ workspaces; `Super` launches applications and commands.
 | `Super+T` | Open Ghostty |
 | `Super+Return` | Open Kitty |
 | `Super+D` | Open application launcher |
-| `Super+L` | Lock session |
+| `Super+L` | Lock and deep suspend (lock only if unavailable) |
+| `Super+Shift+L` | Lock without suspend |
 | `Super+P` | Open niri's native frozen screenshot UI |
 | `Super+Shift+P` | Pick and copy a color |
 | `Super+Ctrl+C/F/R/T` | Launch app in focused window directory |

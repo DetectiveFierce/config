@@ -1,0 +1,14 @@
+[Unit]
+Description=Keep screens locked and off after a Wake-on-LAN resume
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+EnvironmentFile=-%h/.config/niri-local/wake.env
+Type=simple
+ExecStart=%h/.local/bin/wm-resume-guard
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# unlock-desktop — from an SSH shell, log in to the niri desktop that is
+# waiting at the ly login screen, then lock it with the monitors off.
+#
+# Asks for your login password (checked by sudo/PAM, the same password ly
+# uses), starts niri through a one-shot ly autologin, unlocks the GNOME
+# keyring with that password, and immediately locks the screen so nobody
+# at the desk gets an unlocked desktop.
+#
+#   unlock-desktop                    prompt for the password
+#   unlock-desktop --password-stdin   read it from stdin (used by remote-gate
+#                                     when reboot-pc on mind-palace reconnects)
+#
+# Exit codes: 0 ok, 3 wrong password, 1 other failure.
+set -euo pipefail
+
+uid="$(id -u)"
+runtime="/run/user/$uid"
+
+if [[ "${1:-}" == --password-stdin ]]; then
+  IFS= read -r pw || true
+else
+  read -rsp "Login password for ${USER:-$(id -un)}@$(cat /proc/sys/kernel/hostname): " pw
+  echo
+fi
+
+# Check the password with sudo (-k: never reuse cached credentials), then
+# run the root helper with the same password. Nothing reaches argv or env.
+if ! printf '%s\n' "$pw" | sudo -S -k -p '' true 2>/dev/null; then
+  echo "unlock-desktop: wrong password" >&2
+  exit 3
+fi
+
+# Autologin gives the keyring no password, and apps ask for secrets within a
+# second of login. So unlock it in parallel, the instant its daemon appears
+# (gkr-unlock speaks the same control-socket protocol PAM uses).
+export XDG_RUNTIME_DIR="$runtime" DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus"
+printf '%s\n' "$pw" | "$HOME/.local/bin/gkr-unlock" --wait 30 &
+keyring_pid=$!
+
+printf '%s\n' "$pw" | sudo -S -k -p '' /usr/local/bin/ly-remote-login
+unset pw
+
+# Wait for niri to publish its socket to the user manager.
+niri_socket=""
+for _ in $(seq 40); do
+  niri_socket="$(systemctl --user show-environment 2>/dev/null | sed -n 's/^NIRI_SOCKET=//p')"
+  [[ -n "$niri_socket" && -S "$niri_socket" ]] && break
+  niri_socket=""
+  sleep 0.5
+done
+[[ -n "$niri_socket" ]] || { echo "unlock-desktop: niri did not come up" >&2; exit 1; }
+wayland="$(systemctl --user show-environment | sed -n 's/^WAYLAND_DISPLAY=//p')"
+
+# Lock right away (also powers the monitors off).
+systemd-run --user --quiet --collect --unit="remote-login-lock-$$" \
+  -E NIRI_SOCKET="$niri_socket" -E WAYLAND_DISPLAY="${wayland:-wayland-1}" \
+  -E XDG_RUNTIME_DIR="$runtime" \
+  "$HOME/.local/bin/wm-lock-niri"
+echo "Desktop started and locked (monitors off)."
+
+if wait "$keyring_pid"; then
+  echo "Keyring unlocked."
+else
+  echo "Note: keyring unlock failed (exit $?); apps may ask for it once." >&2
+fi

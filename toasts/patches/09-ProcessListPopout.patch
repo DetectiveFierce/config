@@ -1,0 +1,11 @@
+--- a/Modules/ProcessList/ProcessListPopout.qml
++++ b/Modules/ProcessList/ProcessListPopout.qml
+@@ -321,7 +321,7 @@
+                             value: DgopService.cpuUsage / 100
+                             label: DgopService.cpuUsage.toFixed(0) + "%"
+                             sublabel: "CPU"
+-                            detail: DgopService.cpuTemperature > 0 ? (DgopService.cpuTemperature.toFixed(0) + "°") : ""
++                            detail: DgopService.cpuTemperature > 0 ? (SettingsData.useFahrenheit ? ((DgopService.cpuTemperature * 9 / 5 + 32).toFixed(0) + "°F") : (DgopService.cpuTemperature.toFixed(0) + "°C")) : ""
+                             accentColor: DgopService.cpuUsage > 80 ? Theme.error : (DgopService.cpuUsage > 50 ? Theme.warning : Theme.primary)
+                             detailColor: DgopService.cpuTemperature > 85 ? Theme.error : (DgopService.cpuTemperature > 70 ? Theme.warning : Theme.surfaceVariantText)
+                         }

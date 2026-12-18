@@ -17,36 +17,13 @@ so changes made in the DMS GUI update this repository immediately.
 - `machine.kdl` is an ignored local selector.
 
 Generated `basicsettings.kdl` and `keybinds.kdl` files from niri-settings remain
-local and excluded. In contrast, every `dms/*.kdl` file is included and deployed
-back to this repository. Do not edit DMS fragments by hand; use the DMS GUI and
+local and excluded. Only the DMS fragments listed in `config.kdl` are authoritative.
+DMS may also emit unused `input.kdl` and `binds-next.kdl` files. Do not edit DMS fragments by hand; use the DMS GUI and
 review the resulting `git diff` here.
 
 ## Setup
 
-```bash
-git clone https://github.com/DetectiveFierce/config.git ~/config
-cd ~/config
-cp .dotter/local.toml.example .dotter/local.toml
-dotter deploy --dry-run
-dotter deploy
-./dotfiles bootstrap
-./dotfiles doctor
-./scripts/check-niri.sh
-```
-
-Select hardware controls locally:
-
-```kdl
-// Desktop
-include "machine-profiles/desktop.kdl"
-
-// Laptop
-include "machine-profiles/laptop.kdl"
-```
-
-Store the selected line in `niri/machine.kdl`; Git intentionally ignores it.
-Both output files are always included because niri ignores disconnected
-outputs.
+Follow [the migration guide](../MIGRATION.md) for both local selectors, dependencies and startup groups.
 
 ## Editing and synchronization
 
@@ -73,7 +50,9 @@ in `~/.local/bin`; compositor-neutral behavior must not be added under
 
 ## Lock screen monitors
 
-`Super+L` runs `wm-lock-niri`. It starts hyprlock, dims all but the left-most
+`Super+L` requests lock and deep suspend via `wm-suspend-deep`. Without the privileged helper it falls back to a normal lock.
+
+`Super+Shift+L` runs `wm-lock-niri` without suspending. It starts hyprlock, dims all but the left-most
 enabled display through DDC/CI, and powers off the monitors. Keyboard or mouse
 input makes the left-most display visible while the others stay dimmed. Swayidle
 powers the displays off again after 10 seconds without input. Unlocking restores

@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# remote-gate — forced command for mind-palace's reboot-pc key.
+#
+# authorized_keys pins that key to this script, so the key can never open a
+# shell, forward ports or run anything else. Only these requests exist:
+#   ping     reachability check (no secrets involved)
+#   reboot   remote-safe reboot (GRUB skips its menu once)
+#   unlock   log in to the desktop; the shared-psychosis password must
+#            arrive on stdin and is checked by sudo/PAM before anything runs
+set -euo pipefail
+
+case "${SSH_ORIGINAL_COMMAND:-}" in
+  ping)   echo "ok $(cat /proc/sys/kernel/hostname)" ;;
+  reboot) exec sudo -n /usr/local/bin/reboot-remote ;;
+  unlock) exec "$HOME/.local/bin/unlock-desktop" --password-stdin ;;
+  *)
+    echo "remote-gate: '${SSH_ORIGINAL_COMMAND:-<interactive shell>}' is not allowed" >&2
+    logger -t remote-gate "refused: ${SSH_ORIGINAL_COMMAND:-<shell>} from ${SSH_CLIENT%% *}" 2>/dev/null || true
+    exit 2
+    ;;
+esac

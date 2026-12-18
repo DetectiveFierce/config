@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""gkr-unlock — unlock the running GNOME login keyring with a password on stdin.
+
+Speaks the same control-socket protocol pam_gnome_keyring uses at login
+(gnome-keyring pam/gkr-pam-client.c): a credentials byte, then
+[uint32 packet_len][uint32 op][uint32 len][password], answered by
+[uint32 8][uint32 result]. `gnome-keyring-daemon --unlock` cannot do this:
+it tries to start a second daemon instead.
+
+Usage:  printf '%s' "$pw" | gkr-unlock [--wait SECONDS]
+Exit:   0 unlocked, 3 wrong password, 1 no daemon / other error.
+"""
+import os
+import socket
+import stat
+import struct
+import sys
+import time
+
+OP_UNLOCK = 1
+RESULTS = {0: "ok", 1: "denied", 2: "failed", 3: "no daemon"}
+
+
+def control_path():
+    ctl = os.environ.get("GNOME_KEYRING_CONTROL")
+    if not ctl:
+        runtime = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
+        ctl = os.path.join(runtime, "keyring")
+    return os.path.join(ctl, "control")
+
+
+def recv_exact(sock, n):
+    data = b""
+    while len(data) < n:
+        chunk = sock.recv(n - len(data))
+        if not chunk:
+            raise ConnectionError("daemon closed the connection")
+        data += chunk
+    return data
+
+
+def unlock(path, password):
+    st = os.stat(path)
+    if not stat.S_ISSOCK(st.st_mode) or st.st_uid != os.getuid():
+        raise PermissionError(f"{path} is not our keyring control socket")
+    pw = password.encode()
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+        s.settimeout(10)
+        s.connect(path)
+        # The daemon checks our uid via SO_PEERCRED after this byte.
+        s.sendall(b"\0")
+        packet_len = 8 + 4 + len(pw)
+        s.sendall(struct.pack(">III", packet_len, OP_UNLOCK, len(pw)) + pw)
+        length, result = struct.unpack(">II", recv_exact(s, 8))
+        if length != 8:
+            raise ConnectionError(f"unexpected reply length {length}")
+        return result
+
+
+def main():
+    wait = 0.0
+    if len(sys.argv) == 3 and sys.argv[1] == "--wait":
+        wait = float(sys.argv[2])
+    elif len(sys.argv) != 1:
+        print(__doc__.strip().splitlines()[0], file=sys.stderr)
+        return 64
+    password = sys.stdin.readline().rstrip("\n")
+    path = control_path()
+    deadline = time.monotonic() + wait
+    while not os.path.exists(path):
+        if time.monotonic() >= deadline:
+            print(f"gkr-unlock: no keyring daemon ({path} missing)", file=sys.stderr)
+            return 1
+        time.sleep(0.1)
+    try:
+        result = unlock(path, password)
+    except (OSError, ConnectionError) as e:
+        print(f"gkr-unlock: {e}", file=sys.stderr)
+        return 1
+    finally:
+        password = None
+    if result == 0:
+        return 0
+    print(f"gkr-unlock: daemon said {RESULTS.get(result, result)}", file=sys.stderr)
+    return 3 if result == 1 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

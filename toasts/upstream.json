@@ -35,6 +35,21 @@
       "path": "shell.qml",
       "patch": "patches/07-shell.patch",
       "base_sha256": "e35630e0e47c7ce9530c050ddbf22b9637344081b3aa8ae0163cf3c16aa6ccef"
+    },
+    {
+      "path": "Modules/DankBar/Widgets/CpuTemperature.qml",
+      "patch": "patches/08-CpuTemperature.patch",
+      "base_sha256": "c212e367b7dfe4662f16c8175d461f47d7f0420bdd2a1a143ac27ce5a97ef357"
+    },
+    {
+      "path": "Modules/ProcessList/ProcessListPopout.qml",
+      "patch": "patches/09-ProcessListPopout.patch",
+      "base_sha256": "966d93b1c29fc1cf353b467e190dce1c7512cd8181cc821b7a6f9eacc028aaa9"
+    },
+    {
+      "path": "Modules/ProcessList/PerformanceView.qml",
+      "patch": "patches/10-PerformanceView.patch",
+      "base_sha256": "c16d6ad869a251856633a119f291080ccdd6712be91201bde3b953b07353986a"
     }
   ],
   "replacements": [
