@@ -1,0 +1,82 @@
+#!/usr/bin/python3
+"""Keep a single Thunar window floating on the caller's normal workspace."""
+import fcntl
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+PARK = "thunar-park"
+home = Path.home()
+state = Path(os.environ["NIRI_SOCKET"] + ".thunar")
+
+
+def query(what):
+    return json.loads(subprocess.check_output(["niri", "msg", "-j", what]))
+
+
+def action(*args):
+    subprocess.run(["niri", "msg", "action", *map(str, args)], check=True)
+
+
+def windows():
+    return {w["id"]: w for w in query("windows")
+            if w["app_id"] == "thunar" and w["title"].endswith(" - Thunar")}
+
+
+def launch():
+    # Thunar restores the two notebooks only on the first window.
+    for side, folder in (("left", home), ("right", home / "Landing Zone")):
+        subprocess.run(["xfconf-query", "-c", "thunar", "-p", "/last-tabs-" + side,
+                        "-n", "-a", "-t", "string", "-s", folder.as_uri()], check=True)
+    action("spawn", "thunar", "-w")
+    for _ in range(100):
+        time.sleep(.05)
+        if found := windows():
+            return next(iter(found.values()))
+    raise RuntimeError("Thunar did not map a window")
+
+
+def main():
+    spaces = query("workspaces")
+    target = next(s for s in spaces if s["is_focused"])
+    startup = "--park" in sys.argv
+    found = windows()
+    saved = state.read_text().strip() if state.exists() else ""
+    window = found.get(int(saved)) if saved else None
+    if window and startup:
+        return
+    visible = window and window["workspace_id"] == target["id"]
+    if not window:
+        window = max(found.values(), default=None,
+                     key=lambda w: (w["focus_timestamp"] or {}).get("secs", 0))
+        if not window:
+            window = launch()
+        state.write_text(str(window["id"]))
+    wid = window["id"]
+    if not window["is_floating"]:
+        action("move-window-to-floating", "--id", wid)
+    if target["name"] == PARK:
+        action("focus-workspace-previous")
+        return
+    if startup or visible:
+        action("move-window-to-workspace", "--window-id", wid, "--focus", "false", PARK)
+        return
+
+    current = next(s for s in query("workspaces") if s["id"] == window["workspace_id"])
+    if current["output"] != target["output"]:
+        action("move-window-to-monitor", "--id", wid, target["output"])
+    else:
+        action("move-window-to-workspace", "--window-id", wid, target["idx"])
+    screen = query("outputs")[target["output"]]["logical"]
+    action("set-window-width", "--id", wid, min(1220, screen["width"] - 32))
+    action("set-window-height", "--id", wid, min(1032, screen["height"] - 48))
+    action("center-window", "--id", wid)
+    action("focus-window", "--id", wid)
+
+
+with open(str(state) + ".lock", "w") as lock:
+    fcntl.flock(lock, fcntl.LOCK_EX)
+    main()

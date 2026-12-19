@@ -42,3 +42,7 @@ commands = ["syncthing"]
 [agent]
 units = ["ssh-agent.socket"]
 commands = ["ssh-agent", "ssh-add"]
+
+[thunar]
+units = ["thunar-overlay.service"]
+commands = ["niri", "thunar", "xfconf-query", "python3", "~/.local/bin/wm-thunar-overlay"]

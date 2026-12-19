@@ -5,7 +5,7 @@ binds {
     Super+D hotkey-overlay-title="Open Application Launcher" { spawn-sh "$HOME/.local/bin/wm-app-launcher"; }
     Super+Shift+L repeat=false allow-inhibiting=false hotkey-overlay-title="Lock Screen" { spawn-sh "$HOME/.local/bin/wm-lock-niri"; }
     Super+L repeat=false allow-inhibiting=false hotkey-overlay-title="Lock and Deep Suspend" { spawn-sh "$HOME/.local/bin/wm-suspend-deep"; }
-    Super+E { spawn "thunar"; }
+    Super+E repeat=false hotkey-overlay-title="Toggle Thunar" { spawn-sh "$HOME/.local/bin/wm-thunar-overlay"; }
     Super+W { spawn "zen-browser"; }
     Super+O { spawn "obsidian"; }
     Super+Z { spawn "zeditor"; }

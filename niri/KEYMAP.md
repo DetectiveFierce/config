@@ -5,6 +5,7 @@ workspaces; `Super` launches applications and commands.
 
 | Keys | Action |
 | --- | --- |
+| `Super+E` | Toggle the floating Thunar window on this workspace |
 | `Mod+H/L` | Focus column left/right |
 | `Mod+J/K` | Focus workspace down/up |
 | `Mod+Ctrl+H/L` | Move column left/right |

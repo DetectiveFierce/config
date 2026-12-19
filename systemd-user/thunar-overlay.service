@@ -1,0 +1,13 @@
+[Unit]
+Description=Prepare the Super+E Thunar overlay
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionEnvironment=NIRI_SOCKET
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/wm-thunar-overlay --park
+RemainAfterExit=yes
+
+[Install]
+WantedBy=graphical-session.target

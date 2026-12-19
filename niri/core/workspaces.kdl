@@ -3,3 +3,4 @@
 workspace "terminal"
 workspace "htop"
 workspace "cheatsheet"
+workspace "thunar-park"
