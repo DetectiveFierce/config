@@ -59,6 +59,8 @@ case "$target" in
     if [ -r "$HOME/.config/rstudio-flags.conf" ]; then
       mapfile -t flags < <(grep -vE '^[[:space:]]*(#|$)' "$HOME/.config/rstudio-flags.conf")
     fi
+    # Other themes may leave the menu bar light.
+    export GTK_THEME="${GTK_THEME:-Hate-of-Nature}"
     exec rstudio "${flags[@]}" "$cwd"
     ;;
   *)

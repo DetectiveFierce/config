@@ -1,5 +1,5 @@
 [Desktop Entry]
-Exec=env QT_QPA_PLATFORM=wayland /usr/lib/rstudio/rstudio %F
+Exec=env GTK_THEME=Hate-of-Nature QT_QPA_PLATFORM=wayland /usr/lib/rstudio/rstudio %F
 Icon=rstudio
 Type=Application
 Terminal=false

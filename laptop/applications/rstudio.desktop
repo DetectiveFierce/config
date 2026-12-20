@@ -1,5 +1,5 @@
 [Desktop Entry]
-Exec=env QT_QPA_PLATFORM=wayland /usr/lib/rstudio/rstudio --disable-features=WaylandFractionalScaleV1 %F
+Exec=env GTK_THEME=Hate-of-Nature QT_QPA_PLATFORM=wayland /usr/lib/rstudio/rstudio --disable-features=WaylandFractionalScaleV1 %F
 Icon=rstudio
 Type=Application
 Terminal=false
