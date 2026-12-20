@@ -31,7 +31,7 @@ def launch():
     for side, folder in (("left", home), ("right", home / "Landing Zone")):
         subprocess.run(["xfconf-query", "-c", "thunar", "-p", "/last-tabs-" + side,
                         "-n", "-a", "-t", "string", "-s", folder.as_uri()], check=True)
-    action("spawn", "thunar", "-w")
+    action("spawn", "--", "thunar", "-w")
     for _ in range(100):
         time.sleep(.05)
         if found := windows():

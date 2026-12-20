@@ -64,10 +64,15 @@ def write(path, data):
     os.replace(temp, path)
 
 
+def is_app(cmdline):
+    # Electron rewrites its command line into one space-separated string.
+    return cmdline.split(b"\0")[0].split(b" ")[0] == APP.encode()
+
+
 def app_running():
     for proc in Path("/proc").glob("[0-9]*"):
         try:
-            if proc.stat().st_uid == os.getuid() and (proc / "cmdline").read_bytes().split(b"\0")[0] == APP.encode():
+            if proc.stat().st_uid == os.getuid() and is_app((proc / "cmdline").read_bytes()):
                 return True
         except OSError:
             pass

@@ -63,6 +63,12 @@ class Settings(unittest.TestCase):
         self.assertEqual(self.run_manage("apply"), 0)
         self.assertEqual(len(list(self.code.parent.glob("*.bak-*"))), 1)
 
+    def test_app_detection(self):
+        app = manage.APP.encode()
+        self.assertTrue(manage.is_app(app + b" --ozone-platform=wayland\0"))
+        self.assertTrue(manage.is_app(app + b"\0--type=zygote\0"))
+        self.assertFalse(manage.is_app(b"grep\0" + app + b"\0"))
+
     def test_running_app_is_not_edited(self):
         self.assertEqual(self.run_manage("apply", running=True), 3)
         self.assertFalse(self.desktop.exists())
