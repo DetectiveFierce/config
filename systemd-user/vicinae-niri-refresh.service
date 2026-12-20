@@ -1,0 +1,13 @@
+[Unit]
+Description=Rescan Vicinae applications when niri reloads its config
+PartOf=graphical-session.target
+After=graphical-session.target niri.service vicinae.service
+ConditionEnvironment=NIRI_SOCKET
+
+[Service]
+ExecStart=%h/.local/bin/vicinae-niri-refresh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

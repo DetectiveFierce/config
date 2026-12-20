@@ -51,7 +51,7 @@ Enable persists for the next login. Add `--now` to start immediately in a runnin
 
 | Group | Behavior and prerequisites |
 | --- | --- |
-| desktop | Text and image clipboard history, persistent wallpaper renderer, ten-minute rotation timer and packaged Vicinae. Clipboard history records copied data. The previous factorial override required a missing libcmark-gfm library. Its notes are archived. |
+| desktop | Text and image clipboard history, persistent wallpaper renderer, ten-minute rotation timer and packaged Vicinae. vicinae-niri-refresh rescans its app list on each niri config load, so edited launchers take effect. Clipboard history records copied data. The previous factorial override required a missing libcmark-gfm library. Its notes are archived. |
 | thunar | Run `./dotfiles services enable thunar --now` for a parked Thunar window at login. Requires xfconf-query, Thunar tab restoration, and `~/Landing Zone`. Super+E also works on demand. Disable the group to skip preloading. |
 | shell | DMS follows niri.service via add-wants. The toast wrapper falls back to stock DMS without a generated release. |
 | agent | Arch ssh-agent.socket. New Zsh shells preserve forwarded sockets and use the local socket otherwise. An existing ~/.ssh/laptop-key is attempted silently only on the local agent. For other or encrypted keys use ssh-add interactively. |

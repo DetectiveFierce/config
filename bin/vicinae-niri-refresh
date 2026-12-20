@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Make Vicinae rescan applications whenever niri loads its config.
+# Vicinae watches the applications directory, but not the files its links point
+# to, so edits to repository-backed launchers otherwise go unnoticed.
+set -euo pipefail
+
+apps="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+mkdir -p "$apps"
+
+# Niri also sends ConfigLoaded once on connect. A failed load still counts.
+niri msg --json event-stream |
+  jq --unbuffered -c 'select(has("ConfigLoaded"))' |
+  while read -r _; do
+    # Creating and removing a file is the directory change Vicinae waits for.
+    marker="$(mktemp "$apps/.vicinae-refresh.XXXXXX")"
+    rm -f -- "$marker"
+  done
