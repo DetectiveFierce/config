@@ -63,6 +63,10 @@ Enable persists for the next login. Add `--now` to start immediately in a runnin
 
 The older `./dotfiles bootstrap` is optional. It fetches pinned shell dependencies, builds the styled picker, installs toast dependencies and enables LocalSend, desktop and shell. For just the picker use scripts/build-hyprpicker-styled.sh with Git, CMake, Ninja, pkg-config and the required development libraries.
 
+## Claude
+
+Quit Claude Desktop, then run `./dotfiles claude apply` to merge the portable settings. With the AUR claude-desktop package installed, `sudo ./claude/updater/install.sh` makes its update button work. It needs git, base-devel and a polkit agent. See claude/README.md for what stays on each machine.
+
 ## 4. Hardware and privileged features
 
 Use `niri msg outputs` to check connector names, modes, scaling and positions. Both output fragments load. An unfamiliar eDP-1 panel may need a scale other than 2. Check Caps Lock as Hyper, Super+D, Super+V, audio, brightness and the Super+Alt phone aliases. Test Super+Shift+L locally before Super+L. The latter locks and requests deep sleep, falling back to lock when the privileged command is unavailable. Save work before actually suspending.

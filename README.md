@@ -22,6 +22,7 @@ config/
 ├── nvim/             personal Neovim configuration
 ├── zsh/              shell configuration
 ├── DankMaterialShell/
+├── claude/           Claude settings and Desktop update button
 ├── toasts/           reproducible desktop toasts and LocalSend receiver
 ├── scripts/          validation and theme tooling
 └── .dotter/          deployment map and machine selection

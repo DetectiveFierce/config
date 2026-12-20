@@ -1,0 +1,8 @@
+{
+  "agentPushNotifEnabled": true,
+  "enableWorkflows": true,
+  "enabledPlugins": {
+    "github@claude-plugins-official": true
+  },
+  "theme": "dark"
+}

@@ -1,0 +1,15 @@
+{
+  "preferences": {
+    "ccdScheduledTasksEnabled": true,
+    "coworkBrowserToolsEnabled": true,
+    "coworkPreferredBrowser": "built_in",
+    "coworkScheduledTasksEnabled": true,
+    "coworkWebSearchEnabled": true,
+    "epitaxyPrefs": {
+      "epitaxy-transcript-links-in-preview": true,
+      "epitaxy.lateViewDefault": false
+    },
+    "launchPreviewStorage": "shared",
+    "sidebarMode": "epitaxy"
+  }
+}

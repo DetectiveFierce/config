@@ -1,0 +1,10 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Path
+Target = usr/lib/claude-desktop/resources/app.asar
+
+[Action]
+Description = Wiring Claude Desktop's "Update available" button to pacman...
+When = PostTransaction
+Exec = /usr/bin/python3 -I /usr/local/lib/claude-desktop-updater/patch-asar.py /usr/lib/claude-desktop/resources/app.asar /usr/local/lib/claude-desktop-updater/shim.js

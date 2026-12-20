@@ -28,6 +28,7 @@ for profile in desktop laptop; do
   test -f "$HOME/.config/systemd/user/dms.service.d/toast-layout.conf"
   test ! -e "$HOME/.config/autostart/dropbox.desktop"
 done
+python3 claude/test_claude.py
 mkdir "$sandbox/mock"
 cat > "$sandbox/mock/systemctl" <<'MOCK'
 #!/bin/sh

@@ -17,6 +17,7 @@ Usage:
   dotfiles doctor
   dotfiles bootstrap
   dotfiles services [status|plan|enable|disable] [GROUP ...] [--now]
+  dotfiles claude [status|apply|capture]
 
 Commands:
   apply      Deploy the selected Dotter packages.
@@ -25,6 +26,7 @@ Commands:
   doctor     Validate Dotter configuration and pinned dependencies.
   bootstrap  Install pinned shell dependencies and enable user services.
   services   Inspect or manage named startup groups. See services --help.
+  claude     Compare or merge portable Claude settings. See claude/README.md.
 
 Run `dotter --help` for deployment options. In particular, use `-d` for a
 dry run and `-f` only when you intend to replace conflicting targets.
@@ -166,6 +168,7 @@ main() {
     status) run_dotter deploy --dry-run "$@" ;;
     doctor) doctor "$@" ;;
     services) python3 "$DOTFILES_DIR/services/manage.py" "$@" ;;
+    claude) python3 "$DOTFILES_DIR/claude/manage.py" "$@" ;;
     bootstrap) bootstrap "$@" ;;
     -h|--help|help) usage ;;
     *)

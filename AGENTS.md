@@ -9,6 +9,7 @@ Start in ~/config. Read MIGRATION.md before changing startup or host behavior. I
 | Shell and appearance | DankMaterialShell settings, plugins and themes map to ~/.config/dms. Inspect DMS GUI changes in Git. Only referenced niri/dms fragments participate. Toast source, upstream hashes, patches and tests belong in toasts. |
 | Helpers and app defaults | bin for executable scripts, applications for desktop entries, desktop for XDG preferences. Map new paths in .dotter/global.toml. Use $HOME in shell scripts and %h in user units. GUI processes may lack the interactive PATH. |
 | Background work | systemd-user for units, timers and drop-ins. services/registry.toml owns login groups. services/manage.py is invoked through ./dotfiles services. XDG entries are optional in services/autostart. |
+| Claude | claude/ for portable settings and the Desktop update button. Merged by ./dotfiles claude, never linked. Keep permission modes, Remote Control and account data out. See claude/README.md. |
 | Privileged changes | system/reference and services/reference/system.toml record selected evidence. Review system/README.md. Keep installation separate and host-specific. |
 
 ## Adding a service

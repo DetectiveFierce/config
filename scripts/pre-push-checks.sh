@@ -88,6 +88,12 @@ else
 fi
 
 echo
+echo "==> Claude settings and updater"
+bash -n ./claude/updater/install.sh
+bash -n ./claude/updater/update.sh
+python3 ./claude/test_claude.py
+
+echo
 echo "==> desktop toast suite"
 python3 ./toasts/manage.py test
 
