@@ -69,6 +69,8 @@ Quit Claude Desktop, then run `./dotfiles claude apply` to merge the portable se
 
 ## 4. Hardware and privileged features
 
+An executable `~/.config/niri-local/steam` replaces the shared Steam launch flags, for example to set HiDPI scaling. Map a file to "" under [files] in .dotter/local.toml to keep this machine's own copy.
+
 Use `niri msg outputs` to check connector names, modes, scaling and positions. Both output fragments load. An unfamiliar eDP-1 panel may need a scale other than 2. Check Caps Lock as Hyper, Super+D, Super+V, audio, brightness and the Super+Alt phone aliases. Test Super+Shift+L locally before Super+L. The latter locks and requests deep sleep, falling back to lock when the privileged command is unavailable. Save work before actually suspending.
 
 The paths under system/reference mirror reviewed files under / and are outside Dotter. Compare individually. Never install this directory wholesale or link privileged execution to user-writable sources.

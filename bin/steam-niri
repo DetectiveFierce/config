@@ -1,5 +1,9 @@
 #!/bin/sh
 
+# A machine can supply its own launcher, e.g. for HiDPI scaling.
+local_steam="$HOME/.config/niri-local/steam"
+[ -x "$local_steam" ] && exec "$local_steam" "$@"
+
 # Make Steam's Chromium UI behave on niri/xwayland-satellite.
 export DISABLE_GAMESCOPE_WSI=1
 unset ENABLE_GAMESCOPE_WSI
