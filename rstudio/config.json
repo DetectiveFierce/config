@@ -8,11 +8,11 @@
 		"fixedWidthFont": "Courier Prime"
 	},
 	"view": {
-		"zoomLevel": 1,
+		"zoomLevel": 0.9,
 		"windowBounds": {
 			"x": 40,
 			"y": 34,
-			"width": 1912,
+			"width": 954,
 			"height": 1032,
 			"maximized": false
 		},
