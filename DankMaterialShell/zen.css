@@ -9,6 +9,17 @@
   --arrowpanel-background: #172304 !important;
   --sidebar-text-color: #92b161 !important;
   --zen-main-browser-background: #1a2d00 !important;
+  --zen-main-browser-background-toolbar: #1a2d00 !important;
+}
+
+#zen-browser-background {
+  --zen-main-browser-background: #1a2d00 !important;
+  --zen-background-opacity: 1 !important;
+}
+
+#zen-toolbar-background {
+  --zen-main-browser-background-toolbar: #1a2d00 !important;
+  --zen-background-opacity: 1 !important;
 }
 
 .sidebar-placesTree {
@@ -85,8 +96,8 @@ toolbar .toolbarbutton-1 {
 }
 
 .identity-color-purple {
-  --identity-tab-color: #37510e !important;
-  --identity-icon-color: #37510e !important;
+  --identity-tab-color: #2e4012 !important;
+  --identity-icon-color: #2e4012 !important;
 }
 
 #zen-appcontent-navbar-container {

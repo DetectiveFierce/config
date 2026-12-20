@@ -30,13 +30,6 @@
   "editor.defaultFormatter": "esbenp.prettier-vscode",
   "eslint.format.enable": true,
   "explorer.confirmDragAndDrop": false,
-  "amp.url": "https://ampcode.com/",
-  "amp.mcpServers": {
-    "playwright": {
-      "command": "npx",
-      "args": ["-y", "@playwright/mcp@latest", "--headless", "--isolated"]
-    }
-  },
   "triggerTaskOnSave.tasks": {
     "Knit": ["**/*.Rmd", "**/*.RMD", "**/*.rmd"]
   },
