@@ -62,7 +62,7 @@ hot reload to avoid a partially saved edit replacing the desktop.
 | `patches/03-ToastService.patch` | Connect the internal toast queue and its lifetimes to the shared clock. |
 | `patches/05-NotificationPopup.patch` | Render native notifications using the shared card, positioning, hover holds, and file-request key handling. |
 | `patches/07-shell.patch` and `overlays/scripts/toast-reload-notice.py` | Suppress Quickshell's separate debug popup and route reload feedback through the shared toast after the new UI is ready. |
-| `localsend/receiver.py` | Receive-only HTTPS/UDP LocalSend v2 implementation, consent, `~/LocalSend`, and clipboard. |
+| `localsend/receiver.py` | Receive-only HTTPS/UDP LocalSend v2 implementation, consent, `~/Desktop/LocalSend`, and clipboard. |
 | `localsend/requirements.in` / `requirements.lock` | Direct Python dependencies and complete hash-verified resolution. |
 | `upstream.json` | Pinned upstream release URL/archive hash and the expected hash of every upstream file changed or replaced. |
 | `manage.py` | Build, deploy, integrity checks, health check, repair, rollback, and tests. |
@@ -109,13 +109,17 @@ When a request arrives:
 1. The sender, file information, and Accept/Reject actions appear in the toast.
 2. Enter **or Space** accepts; Escape rejects. The action toast temporarily
    captures keyboard focus; closing it returns focus to the application.
-3. Accepted files save to `~/LocalSend`. Nested paths are
+3. Accepted files save to `~/Desktop/LocalSend`. Auto-generated names
+   (camera rolls, screenshots, UUIDs, LocalSend text messages) are renamed to
+   the receive time, e.g. `11-18-26 -- 1:19am.jpg`; meaningful names and
+   folder transfers keep their names. Nested paths are
    preserved, collisions get numbered suffixes, and symlinks cannot redirect
-   writes outside `~/LocalSend`. Tokens, expected sizes, and supplied checksums
+   writes outside the LocalSend folder. Tokens, expected sizes, and supplied checksums
    are checked before publishing each file.
 4. After the whole transfer finishes, a single image/text file up to 64 MiB is
    copied as image/text content. Other transfers copy a file URI list for
-   file-manager paste. All received files remain in `~/LocalSend`.
+   file-manager paste. All received files remain in `~/Desktop/LocalSend`.
+   A final toast names the saved file (or file count) and the folder.
 
 The request timeout is 90 seconds of **unpaused** desktop time. Python waits
 for the notification action/expiry, rather than imposing an independent

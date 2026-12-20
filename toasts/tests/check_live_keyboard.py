@@ -39,11 +39,11 @@ async def main():
                     session = await response.json()
                     result = await client.post('https://127.0.0.1:53317/api/localsend/v2/upload', timeout=aiohttp.ClientTimeout(total=8), params={'sessionId': session['sessionId'], 'fileId': 'check', 'token': session['files']['check']}, data=marker, ssl=False)
                     assert result.status == 200, (result.status, await result.text())
-                    path = Path(subprocess.check_output(['xdg-user-dir', 'DOWNLOAD'], text=True).strip()) / name
+                    path = Path.home() / 'Desktop' / 'LocalSend' / name
                     files.append(path)
                     assert path.read_bytes() == marker
                     assert subprocess.check_output(['wl-paste', '--no-newline']) == marker
-                print(f'{key}: correct decision; Downloads and clipboard verified' if expected == 200 else f'{key}: rejected without saving', flush=True)
+                print(f'{key}: correct decision; ~/Desktop/LocalSend and clipboard verified' if expected == 200 else f'{key}: rejected without saving', flush=True)
                 for _ in range(100):
                     if not exclusive(): break
                     await asyncio.sleep(.05)

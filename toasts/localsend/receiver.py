@@ -6,7 +6,9 @@ import html
 import ipaddress
 import json
 import logging
+import mimetypes
 import os
+import re
 from pathlib import Path, PurePosixPath
 import secrets
 import shutil
@@ -30,7 +32,55 @@ GROUP = '224.0.0.167'
 log = logging.getLogger('localsend')
 
 def download_dir():
-    return Path.home() / 'LocalSend'
+    return Path.home() / 'Desktop' / 'LocalSend'
+
+def display_dir(path):
+    try:
+        return '~/' + str(path.relative_to(Path.home()))
+    except ValueError:
+        return str(path)
+
+# Filenames phones/apps generate automatically (camera rolls, screenshots,
+# share-sheet temp files, LocalSend text messages). These get a timestamp name.
+GENERIC_PREFIX = re.compile(
+    r'^(img|image|images|vid|video|pxl|dsc|dscn|dscf|dcim|mvimg|photo|pic|picture|screenshot|screen[ _-]?shot|'
+    r'screen[ _-]?recording|screenrecord(ing)?|recording|rec|scaled|image[ _-]?picker|cap|wp|signal|received|'
+    r'file|document|doc|download|untitled|temp|tmp|clip|audio|voice|ptt|camera|capture|snapchat|fb[ _-]?img|'
+    r'pasted|text|message|share|shared|export|unnamed|unknown)(?=$|[\s_.()-]|\d)', re.I)
+GENERIC_WORDS = {'img', 'image', 'images', 'vid', 'video', 'photo', 'pic', 'picture', 'copy', 'edited', 'edit',
+                 'file', 'temp', 'tmp', 'untitled', 'scaled', 'thumb', 'thumbnail', 'original', 'full', 'burst',
+                 'cover', 'final', 'jpg', 'jpeg', 'png', 'heic', 'mov', 'mp4', 'gif', 'webp', 'txt'}
+
+def is_generic(name):
+    stem = Path(name).stem.strip()
+    if not stem or GENERIC_PREFIX.match(stem):
+        return True
+    for token in re.split(r'[\s_.()\[\]{}+,-]+', stem):
+        if not token or token.lower() in GENERIC_WORDS:
+            continue
+        letters = sum(c.isalpha() for c in token)
+        if letters < 3:
+            continue  # digits, counters, short codes like E1234
+        if re.fullmatch(r'[0-9a-fA-F]{6,}', token) and any(c.isdigit() for c in token):
+            continue  # hashes / UUID segments
+        if len(token) >= 12 and sum(c.isdigit() for c in token) * 3 >= len(token):
+            continue  # random IDs like a8f3k29dk3m2
+        return False
+    return True
+
+def timestamp_name(when):
+    hour = when.hour % 12 or 12
+    return f'{when:%m-%d-%y} -- {hour}:{when:%M}{"am" if when.hour < 12 else "pm"}'
+
+def target_name(name, mime, when):
+    """Keep meaningful names (and any folder structure); timestamp generic top-level files."""
+    path = PurePosixPath(name.replace('\\', '/'))
+    if len(path.parts) > 1 or not is_generic(path.name):
+        return str(path)
+    suffix = path.suffix.lower() if path.suffix else (mimetypes.guess_extension(mime or '') or '')
+    if suffix == '.jpeg':
+        suffix = '.jpg'
+    return timestamp_name(when) + suffix
 
 def certificate(state):
     state.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -120,9 +170,10 @@ async def clipboard(paths, files):
         raise RuntimeError(f'wl-copy exited with status {proc.returncode}')
 
 class Receiver:
-    def __init__(self, downloads, fingerprint, approve=ask, copy=clipboard, inform=notify):
+    def __init__(self, downloads, fingerprint, approve=ask, copy=clipboard, inform=notify, clock=datetime.datetime.now):
         self.downloads = downloads
-        self.info = dict(alias=f'{socket.gethostname()} (LocalSend)', version='2.1', deviceModel='Linux', deviceType='desktop', fingerprint=fingerprint, port=PORT, protocol='https', download=False)
+        self.clock = clock
+        self.info = dict(alias=f'{socket.gethostname()} (Desktop)', version='2.1', deviceModel='Linux', deviceType='desktop', fingerprint=fingerprint, port=PORT, protocol='https', download=False)
         self.approve, self.copy, self.inform = approve, copy, inform
         self.session = None
         self.pending = False
@@ -166,14 +217,14 @@ class Receiver:
                 raise web.HTTPBadRequest(text='Invalid metadata')
             self.downloads.mkdir(parents=True, exist_ok=True)
             if sum(f['size'] for f in files.values()) > shutil.disk_usage(self.downloads).free:
-                raise web.HTTPInsufficientStorage(text='Not enough space in LocalSend')
+                raise web.HTTPInsufficientStorage(text='Not enough space for this transfer')
             if not await self.approve(str(data['info'].get('alias', 'Unknown device')), files):
                 log.info('Transfer rejected')
                 raise web.HTTPForbidden(text='Rejected')
             tokens = {fid: secrets.token_urlsafe(32) for fid in files}
             staging = self.downloads / f'.localsend-{uuid.uuid4().hex}'
             staging.mkdir(mode=0o700)
-            self.session = dict(id=uuid.uuid4().hex, peer=request.remote, files=files, tokens=tokens, done={}, active=set(), staging=staging, cancelled=False, activity=asyncio.get_running_loop().time())
+            self.session = dict(id=uuid.uuid4().hex, peer=request.remote, files=files, tokens=tokens, done={}, active=set(), staging=staging, received=self.clock(), cancelled=False, activity=asyncio.get_running_loop().time())
             log.info('Accepted %d file(s)', len(files))
             return web.json_response(dict(sessionId=self.session['id'], files=tokens))
         finally:
@@ -214,17 +265,19 @@ class Receiver:
                 raise web.HTTPUnprocessableEntity(text='Size or checksum mismatch')
             if s['cancelled']:
                 raise web.HTTPConflict(text='Cancelled')
-            target = self.publish(temp, f['fileName'])
+            target = self.publish(temp, target_name(f['fileName'], f['fileType'], s['received']))
             s['done'][fid] = target
             log.info('Saved %s', target)
             if len(s['done']) == len(s['files']):
                 paths = [s['done'][key] for key in s['files']]
+                what = html.escape(paths[0].name) if len(paths) == 1 else f'{len(paths)} files'
+                where = html.escape(display_dir(self.downloads))
                 try:
                     await self.copy(paths, s['files'])
-                    await self.inform('LocalSend received', f'{len(paths)} file(s) saved to LocalSend and copied to clipboard.')
+                    await self.inform('LocalSend received', f'{what} saved to {where} and copied to clipboard.')
                 except Exception:
                     log.exception('Clipboard update failed')
-                    await self.inform('LocalSend received', 'Saved to LocalSend. Clipboard update failed; see service logs.')
+                    await self.inform('LocalSend received', f'{what} saved to {where}. Clipboard update failed; see service logs.')
                 self.session = None
                 shutil.rmtree(s['staging'], ignore_errors=True)
             return web.Response()
@@ -321,6 +374,7 @@ class Discovery(asyncio.DatagramProtocol):
 async def main():
     context, fingerprint = certificate(STATE)
     receiver = Receiver(download_dir(), fingerprint)
+    receiver.downloads.mkdir(parents=True, exist_ok=True)
     # Remove only abandoned partial uploads from our private staging directories.
     for partial in receiver.downloads.glob('.localsend-*'):
         if partial.is_dir() and not partial.is_symlink() and len(partial.name) == 43:
