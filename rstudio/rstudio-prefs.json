@@ -16,9 +16,6 @@
         ],
         "tabSet2": [
             "Environment",
-            "Files",
-            "Plots",
-            "Packages",
             "Help",
             "Presentations"
         ],
@@ -34,8 +31,12 @@
         "console_left_on_top": false,
         "console_right_on_top": false,
         "additional_source_columns": 0,
-        "sidebar": [],
-        "sidebar_visible": false,
+        "sidebar": [
+            "Files",
+            "Plots",
+            "Packages"
+        ],
+        "sidebar_visible": true,
         "sidebar_location": "left"
     },
     "editor_scroll_multiplier": 170,

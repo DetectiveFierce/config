@@ -163,7 +163,13 @@ main() {
   local command="$1"
   shift
   case "$command" in
-    apply) run_dotter deploy "$@" ;;
+    apply)
+      run_dotter deploy "$@"
+      if [[ " $* " != *" -d "* && " $* " != *" --dry-run "* ]] &&
+        grep -q '^includes.*laptop\.toml' "$DOTFILES_DIR/.dotter/local.toml"; then
+        python3 "$DOTFILES_DIR/laptop/overrides.py" install
+      fi
+      ;;
     remove) run_dotter undeploy "$@" ;;
     status) run_dotter deploy --dry-run "$@" ;;
     doctor) doctor "$@" ;;

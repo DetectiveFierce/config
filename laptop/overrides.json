@@ -1,0 +1,51 @@
+{
+  "DankMaterialShell/settings.json": {
+    "networkPreference": "wifi"
+  },
+  "rstudio/config.json": {
+    "view.zoomLevel": 1.35,
+    "view.windowBounds": {
+      "x": 22,
+      "y": 19,
+      "width": 1912,
+      "height": 1032,
+      "maximized": false
+    }
+  },
+  "rstudio/rstudio-prefs.json": {
+    "panes": {
+      "quadrants": [
+        "Source",
+        "TabSet1",
+        "TabSet2",
+        "Console"
+      ],
+      "tabSet1": [
+        "Presentation"
+      ],
+      "tabSet2": [
+        "Environment",
+        "Files",
+        "Plots",
+        "Packages",
+        "Help",
+        "Presentations"
+      ],
+      "hiddenTabSet": [
+        "History",
+        "Connections",
+        "Build",
+        "VCS",
+        "Tutorial",
+        "Viewer",
+        "Chat"
+      ],
+      "console_left_on_top": false,
+      "console_right_on_top": false,
+      "additional_source_columns": 0,
+      "sidebar": [],
+      "sidebar_visible": false,
+      "sidebar_location": "left"
+    }
+  }
+}

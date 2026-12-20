@@ -19,11 +19,11 @@ The laptop uses a GNOME text scale of 1.5. Electron 43 and later draws an invisi
 | T3 Code | applications/t3code.desktop | electron-text-zoom |
 | Antigravity | applications/antigravity-app.desktop | electron-text-zoom |
 | Cursor | cursor-flags.conf | `window.zoomLevel` in Cursor/settings.json |
-| RStudio | applications/rstudio.desktop and rstudio-flags.conf | `zoomLevel` in rstudio/config.json |
+| RStudio | applications/rstudio.desktop and rstudio-flags.conf | `zoomLevel` in overrides.json |
 
 Antigravity replaces `--disable-features` with its own value, so its launcher hides the text scale with `GSETTINGS_BACKEND=memory` instead. FontBase has the gap too, but fixes its zoom at 1, so the flag would shrink it. It is left alone.
 
-Cursor/settings.json and rstudio/config.json are full copies of the shared files. Apart from the zoom, copy wanted changes between the two by hand.
+Cursor/settings.json is a full copy of the shared file. Apart from the zoom, copy wanted changes between the two by hand.
 
 ### Set the zoom
 
@@ -38,3 +38,14 @@ The number is Chromium's hash of the profile path, here for /home/aidan. Profile
 ### Undo
 
 Remove the include, run `./dotfiles apply`, and reset the zoom in each app with Ctrl+0.
+
+## Single-key overrides
+
+overrides.json holds laptop values for keys in files that are otherwise shared:
+
+- RStudio zoom, window size and panel layout
+- The Dux Shell preference for Wi-Fi
+
+`./dotfiles apply` registers a Git filter in this clone. The live files then contain the laptop values, while `git diff` and commits only see the shared ones. Every other setting in those files syncs as usual. The desktop does not register the filter.
+
+After changing one of these keys in the app, run `./laptop/overrides.py capture` and commit overrides.json. Git will not show the change by itself, and a later pull of that file puts the saved value back.

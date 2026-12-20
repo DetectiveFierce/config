@@ -13,8 +13,7 @@
 "laptop/applications/t3code.desktop" = "~/.local/share/applications/t3code.desktop"
 "laptop/applications/antigravity-app.desktop" = "~/.local/share/applications/antigravity-app.desktop"
 
-# These two set their own zoom, so the laptop needs its own copy.
+# Cursor sets its own zoom and its settings have comments, so keep a full copy.
+# RStudio and DMS values are in laptop/overrides.json.
 "Cursor/User/settings.json" = ""
 "laptop/Cursor/settings.json" = "~/.config/Cursor/User/settings.json"
-"rstudio/config.json" = ""
-"laptop/rstudio/config.json" = "~/.config/rstudio/config.json"

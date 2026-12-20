@@ -1,0 +1,5 @@
+# The laptop keeps its own values for a few keys. See laptop/README.md.
+# Other machines have no such filter, so this line does nothing there.
+/DankMaterialShell/settings.json filter=laptop
+/rstudio/config.json             filter=laptop
+/rstudio/rstudio-prefs.json      filter=laptop
