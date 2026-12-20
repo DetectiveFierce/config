@@ -15,7 +15,17 @@ touch rstudio/Preferences
 for profile in desktop laptop; do
   printf 'include "machine-profiles/%s.kdl"\n' "$profile" > niri/machine.kdl
   printf 'source = $HOME/.config/hypr/profiles/%s.conf\n' "$profile" > hypr/machine.conf
+  if [[ $profile == laptop ]]; then
+    sed -i 's#^includes = .*#includes = [".dotter/laptop.toml"]#' .dotter/local.toml
+  fi
   ./dotfiles apply
+  for flags in claude-desktop-flags.conf cursor-flags.conf obsidian/user-flags.conf; do
+    if [[ $profile == laptop ]]; then
+      grep -q WaylandFractionalScaleV1 "$HOME/.config/$flags"
+    elif [[ -e "$HOME/.config/$flags" ]]; then
+      ! grep -q WaylandFractionalScaleV1 "$HOME/.config/$flags" || exit 1
+    fi
+  done
   test ! -L "$HOME/.config/rstudio/Preferences"
   grep -qx local-only "$HOME/.config/rstudio/Preferences"
   test -L "$HOME/.config/rstudio/rstudio-prefs.json"

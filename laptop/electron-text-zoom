@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Give Electron apps a default page zoom equal to the desktop text scale.
+
+electron-text-zoom [--wait] PROFILE=PARTITION_KEY|PROFILE ...
+
+PROFILE is a directory under ~/.config. The partition key is Chromium's hash of
+the profile path. It is read from Preferences when a zoom was ever stored there.
+Quit the app first, since it rewrites Preferences on exit, or pass --wait.
+"""
+import json
+import math
+import os
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+
+def running(profile):
+    # Chromium's lock is a symlink to HOST-PID.
+    try:
+        pid = int(os.readlink(profile / "SingletonLock").rsplit("-", 1)[1])
+        os.kill(pid, 0)
+    except (OSError, ValueError, IndexError):
+        return False
+    return True
+
+
+def seed(profile, key, level):
+    path = profile / "Preferences"
+    data = json.loads(path.read_text()) if path.exists() else {}
+    partition = data.setdefault("partition", {})
+    zooms = partition.setdefault("default_zoom_level", {})
+    keys = {key} if key else set(zooms) | set(partition.get("per_host_zoom_levels", {}))
+    if not keys:
+        raise SystemExit(f"{profile.name}: no partition key known; pass {profile.name}=KEY")
+    profile.mkdir(mode=0o700, exist_ok=True)
+    zooms.update(dict.fromkeys(keys, level))
+    fd, temp = tempfile.mkstemp(dir=profile, prefix=".Preferences.")
+    with os.fdopen(fd, "w") as handle:
+        json.dump(data, handle, separators=(",", ":"))
+    os.replace(temp, path)
+    print(f"{profile.name}: default zoom level {level:.3f}")
+
+
+args = sys.argv[1:]
+wait = "--wait" in args
+targets = [a for a in args if a != "--wait"]
+if not targets:
+    raise SystemExit(__doc__)
+scale = float(subprocess.check_output(
+    ["gsettings", "get", "org.gnome.desktop.interface", "text-scaling-factor"], text=True))
+base = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+for target in targets:
+    name, _, key = target.partition("=")
+    profile = base / name
+    while wait and running(profile):
+        time.sleep(0.1)
+    if running(profile):
+        raise SystemExit(f"{name} is running; quit it first or pass --wait")
+    seed(profile, key, math.log(scale) / math.log(1.2))

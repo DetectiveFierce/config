@@ -1,0 +1,20 @@
+# Laptop profile: text scale 1.5 on a scale-2 panel. Selected by
+# includes = [".dotter/laptop.toml"] in .dotter/local.toml. See laptop/README.md.
+
+[default.files]
+"desktop/claude-desktop-flags.conf" = ""
+"laptop/claude-desktop-flags.conf" = "~/.config/claude-desktop-flags.conf"
+"laptop/cursor-flags.conf" = "~/.config/cursor-flags.conf"
+"laptop/obsidian-flags.conf" = "~/.config/obsidian/user-flags.conf"
+"laptop/rstudio-flags.conf" = "~/.config/rstudio-flags.conf"
+
+"applications/rstudio.desktop" = ""
+"laptop/applications/rstudio.desktop" = "~/.local/share/applications/rstudio.desktop"
+"laptop/applications/t3code.desktop" = "~/.local/share/applications/t3code.desktop"
+"laptop/applications/antigravity-app.desktop" = "~/.local/share/applications/antigravity-app.desktop"
+
+# These two set their own zoom, so the laptop needs its own copy.
+"Cursor/User/settings.json" = ""
+"laptop/Cursor/settings.json" = "~/.config/Cursor/User/settings.json"
+"rstudio/config.json" = ""
+"laptop/rstudio/config.json" = "~/.config/rstudio/config.json"

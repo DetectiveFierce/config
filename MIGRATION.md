@@ -33,6 +33,8 @@ printf 'source = $HOME/.config/hypr/profiles/%s.conf\n' "$profile" > hypr/machin
 ./dotfiles services plan
 ```
 
+On the laptop, also set `includes = [".dotter/laptop.toml"]` in .dotter/local.toml. It replaces a few shared files with the copies in laptop/. See laptop/README.md.
+
 If a unit appears missing immediately after linking, run `systemctl --user daemon-reload`. The manager reloads before changes. DMS now uses ~/.config/dms. On the old system ~/.config/DankMaterialShell already points there. Keep one physical settings tree. The optional Dotter package `autostart` adds Dropbox, JetBrains Toolbox, FDM, Albert and Morgen. Add it beside "default" in the local packages array only if wanted. These apps can also manage their own XDG entries.
 
 For GNOME application appearance, inspect `services/reference/interface.dconf`. Save the existing interface with `dconf dump /org/gnome/desktop/interface/ > ~/interface.before`, then optionally run `dconf load /org/gnome/desktop/interface/ < services/reference/interface.dconf`. GTK 3 and 4 settings, fontconfig, Thunar actions, file associations, application launchers and graphical PATH are already mapped. Check that the default applications in desktop/mimeapps.list are installed. The package's niri-portals.conf selects GTK and GNOME providers. Test a file chooser and screen sharing separately.

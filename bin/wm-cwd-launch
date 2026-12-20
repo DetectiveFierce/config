@@ -54,7 +54,12 @@ case "$target" in
     exec thunar "$cwd"
     ;;
   rstudio)
-    exec rstudio "$cwd"
+    # Optional per-machine Chromium flags, one per line.
+    flags=()
+    if [ -r "$HOME/.config/rstudio-flags.conf" ]; then
+      mapfile -t flags < <(grep -vE '^[[:space:]]*(#|$)' "$HOME/.config/rstudio-flags.conf")
+    fi
+    exec rstudio "${flags[@]}" "$cwd"
     ;;
   *)
     shift || true
